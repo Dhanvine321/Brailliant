@@ -47,6 +47,12 @@ export type SessionMode = "spelling" | "letter_drill" | "sentence";
 
 export type Pace = "slow" | "normal" | "fast";
 
+/**
+ * comfort: the guide targets the letters the child gets wrong or finds hard.
+ * difficult: the guide favours letters with more dots, so the work stretches the child.
+ */
+export type Difficulty = "comfort" | "difficult";
+
 export type PracticeSettings = {
   childId: string;
   mode: SessionMode;
@@ -54,6 +60,7 @@ export type PracticeSettings = {
   wordLengthMax: number; // 1..traySlots
   hintsEnabled: boolean;
   pace: Pace;
+  difficulty: Difficulty;
   activeWordListId: string | null;
 };
 
@@ -71,7 +78,17 @@ export type SessionEvent =
     }
   | { type: "tiles_changed"; at: string; slots: (string | null)[] } // length traySlots
   | { type: "result"; at: string; word: string; placed: string; correct: boolean; feedbackText: string }
-  | { type: "status"; at: string; status: SessionStatus };
+  | { type: "status"; at: string; status: SessionStatus }
+  /** Backend only: the separate letter and word scores after each touch. */
+  | { type: "score"; at: string; letters: Score; words: Score };
+
+export type Score = { correct: number; total: number };
+
+/**
+ * letters: every touch counts; correct when it was the right block.
+ * words: every finished word counts; correct when it was spelled with no mistakes.
+ */
+export type SessionScores = { letters: Score; words: Score };
 
 export type LiveSession = {
   id: string;
@@ -82,6 +99,8 @@ export type LiveSession = {
   currentWord: string | null;
   slots: (string | null)[];
   score: { correct: number; total: number };
+  /** Separate letter and word scores, when the backend sends them (the mock doesn't). */
+  scores?: SessionScores;
   events: SessionEvent[];
 };
 

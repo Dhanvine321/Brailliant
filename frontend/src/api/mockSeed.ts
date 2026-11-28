@@ -83,7 +83,7 @@ const PROFILES: Profile[] = [
       { name: "Nature words", words: ["SEA", "HEN", "NEST", "ANTS", "OATS", "EAST"] },
     ],
     activeList: 0,
-    settings: { mode: "spelling", wordLengthMin: 3, wordLengthMax: 4, hintsEnabled: true, pace: "normal" },
+    settings: { mode: "spelling", wordLengthMin: 3, wordLengthMax: 4, hintsEnabled: true, pace: "normal", difficulty: "comfort" },
     focusLetters: ["E", "I"],
     summary: ({ sessions }) =>
       `Aisha practised ${sessions} times this week and is now confident with A, T and S. ` +
@@ -109,7 +109,7 @@ const PROFILES: Profile[] = [
     ],
     wordLists: [{ name: "Short words", words: ["AT", "IT", "IS", "IN", "ON", "HE", "SIT", "SAT", "TEN", "HAT"] }],
     activeList: 0,
-    settings: { mode: "spelling", wordLengthMin: 2, wordLengthMax: 3, hintsEnabled: true, pace: "slow" },
+    settings: { mode: "spelling", wordLengthMin: 2, wordLengthMax: 3, hintsEnabled: true, pace: "slow", difficulty: "comfort" },
     focusLetters: ["H", "N"],
     summary: ({ sessions, avgMinutes }) =>
       `Ethan practised ${sessions} times this week in short sessions of about ${avgMinutes} minutes, ` +
@@ -138,7 +138,7 @@ const PROFILES: Profile[] = [
       { name: "Sentence words", words: ["THE", "HEN", "SAT", "NEST", "SEA", "BOAT"] },
     ],
     activeList: 0,
-    settings: { mode: "sentence", wordLengthMin: 3, wordLengthMax: 5, hintsEnabled: false, pace: "fast" },
+    settings: { mode: "sentence", wordLengthMin: 3, wordLengthMax: 5, hintsEnabled: false, pace: "fast", difficulty: "difficult" },
     focusLetters: ["S", "T"],
     summary: ({ sessions, accuracy }) =>
       `Mei Ling practised ${sessions} times this week with ${accuracy}% accuracy and is now spelling ` +
@@ -159,6 +159,7 @@ export function defaultSettings(childId: string): PracticeSettings {
     wordLengthMax: 3,
     hintsEnabled: true,
     pace: "normal",
+    difficulty: "comfort",
     activeWordListId: null,
   };
 }

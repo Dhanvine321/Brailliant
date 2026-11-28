@@ -1,12 +1,17 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Check, Save } from "lucide-react";
-import type { Pace, PracticeSettings, SessionMode } from "../../api/types";
+import type { Difficulty, Pace, PracticeSettings, SessionMode } from "../../api/types";
 import { MODE_DESCRIPTIONS, MODE_LABELS, MODES } from "../../lib/session";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { errorMessage } from "../../hooks/useAsync";
+
+const DIFFICULTY_HELP: Record<Difficulty, string> = {
+  comfort: "The guide keeps coming back to the letters the child finds hard, so practice builds confidence.",
+  difficult: "The guide favours letters with more dots, so the work stretches a confident child.",
+};
 
 const PACE_HELP: Record<Pace, string> = {
   slow: "Long pauses between words. Good for beginners.",
@@ -37,7 +42,8 @@ export function SessionSettingsForm({
     draft.wordLengthMin !== saved.wordLengthMin ||
     draft.wordLengthMax !== saved.wordLengthMax ||
     draft.hintsEnabled !== saved.hintsEnabled ||
-    draft.pace !== saved.pace;
+    draft.pace !== saved.pace ||
+    draft.difficulty !== saved.difficulty;
   const lengthError = draft.wordLengthMin > draft.wordLengthMax ? "The shortest length can't be more than the longest." : null;
 
   const update = (patch: Partial<PracticeSettings>) => {
@@ -92,6 +98,20 @@ export function SessionSettingsForm({
             })}
           </div>
         </fieldset>
+
+        <div>
+          <SegmentedControl
+            legend="Difficulty"
+            hideLegend={false}
+            value={draft.difficulty}
+            onChange={(difficulty) => update({ difficulty })}
+            options={[
+              { value: "comfort", label: "Comfort" },
+              { value: "difficult", label: "Difficult" },
+            ]}
+          />
+          <p className="mt-2 text-slate-600">{DIFFICULTY_HELP[draft.difficulty]}</p>
+        </div>
 
         <fieldset>
           <legend className="font-bold text-slate-800">Word length</legend>

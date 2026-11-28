@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BarChart3, Check, Play, Square, Volume2 } from "lucide-react";
 import { useChild } from "./ChildLayout";
-import { api } from "../api/client";
-import type { SessionMode } from "../api/types";
+import { api, USING_MOCKS } from "../api/client";
+import type { Score, SessionMode } from "../api/types";
 import { useAsync } from "../hooks/useAsync";
 import { useLiveSession } from "../hooks/useLiveSession";
 import { useStoredState } from "../hooks/useStoredState";
@@ -160,16 +160,17 @@ export function SessionPage() {
               </div>
 
               <div className="ml-auto flex items-center gap-6">
-                {session && (
-                  <p className="text-right leading-tight">
-                    <span className="block text-sm font-bold text-slate-600">Score</span>
-                    <span className="text-4xl font-bold text-slate-900 tabular-nums">
-                      {session.score.correct}
-                      <span className="text-2xl text-slate-600"> / {session.score.total}</span>
-                    </span>
-                    <span className="sr-only"> correct</span>
-                  </p>
-                )}
+                {session &&
+                  (session.scores ? (
+                    <>
+                      <ScoreTile label="Letters" score={session.scores.letters} />
+                      {session.mode !== "letter_drill" && (
+                        <ScoreTile label="Words" score={session.scores.words} note="with no mistakes" />
+                      )}
+                    </>
+                  ) : (
+                    <ScoreTile label="Score" score={session.score} />
+                  ))}
                 {running ? (
                   <Button variant="danger" size="xl" onClick={live.stop} loading={live.busy} icon={<Square className="size-6" aria-hidden />}>
                     Stop
@@ -203,7 +204,12 @@ export function SessionPage() {
               {ended && session && (
                 <div className="mt-3 flex flex-col items-center gap-4">
                   <p className="text-3xl font-bold text-slate-900">
-                    {child.name} got {session.score.correct} of {session.score.total} right.
+                    {session.scores
+                      ? `${child.name} got ${session.scores.letters.correct} of ${session.scores.letters.total} letters right` +
+                        (session.mode !== "letter_drill"
+                          ? ` and spelled ${session.scores.words.correct} of ${session.scores.words.total} words with no mistakes.`
+                          : ".")
+                      : `${child.name} got ${session.score.correct} of ${session.score.total} right.`}
                   </p>
                   <ButtonLink to={`/child/${child.id}`} icon={<BarChart3 className="size-5" aria-hidden />}>
                     See progress on the overview
@@ -278,11 +284,26 @@ export function SessionPage() {
               onUndo={onUndo}
               onClear={onClear}
               onSubmit={onSubmit}
+              touchOnly={!USING_MOCKS}
             />
             <Transcript events={session?.events ?? []} />
           </div>
         </div>
       )}
     </>
+  );
+}
+
+function ScoreTile({ label, score, note }: { label: string; score: Score; note?: string }) {
+  return (
+    <p className="text-right leading-tight">
+      <span className="block text-sm font-bold text-slate-600">{label}</span>
+      <span className="text-4xl font-bold text-slate-900 tabular-nums">
+        {score.correct}
+        <span className="text-2xl text-slate-600"> / {score.total}</span>
+      </span>
+      <span className="sr-only"> correct{note ? `, ${note}` : ""}</span>
+      {note && <span className="block text-xs text-slate-600">{note}</span>}
+    </p>
   );
 }

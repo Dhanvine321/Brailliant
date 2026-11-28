@@ -21,6 +21,7 @@ export function SimulatorPanel({
   onUndo,
   onClear,
   onSubmit,
+  touchOnly = false,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -31,6 +32,8 @@ export function SimulatorPanel({
   onUndo: () => void;
   onClear: () => void;
   onSubmit: () => void;
+  /** Like the real blocks: every letter is checked as it's placed, with no undo, clear or submit. */
+  touchOnly?: boolean;
 }) {
   const bodyId = useId();
   const headingId = useId();
@@ -45,6 +48,8 @@ export function SimulatorPanel({
       if (/^[a-zA-Z]$/.test(e.key)) {
         e.preventDefault();
         onLetter(e.key.toUpperCase());
+      } else if (touchOnly) {
+        return;
       } else if (e.key === "Backspace") {
         e.preventDefault();
         onUndo();
@@ -57,7 +62,7 @@ export function SimulatorPanel({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, enabled, onLetter, onUndo, onSubmit]);
+  }, [open, enabled, onLetter, onUndo, onSubmit, touchOnly]);
 
   // Mouse clicks shouldn't move focus onto a letter button, or Enter would place that letter again.
   const keepFocus = (e: React.MouseEvent) => e.preventDefault();
@@ -101,6 +106,7 @@ export function SimulatorPanel({
           ))}
         </div>
 
+        {!touchOnly && (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button onMouseDown={keepFocus} disabled={!enabled} onClick={onUndo} icon={<Undo2 className="size-5" aria-hidden />}>
             Undo
@@ -119,16 +125,23 @@ export function SimulatorPanel({
             Submit
           </Button>
         </div>
+        )}
 
         <h3 className="mt-5 text-sm font-bold text-slate-800">Keyboard shortcuts</h3>
         <ul className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-slate-700">
           <li>Type a letter to place its tile</li>
-          <li>
-            <Kbd>Backspace</Kbd> removes the last tile
-          </li>
-          <li>
-            <Kbd>Enter</Kbd> checks the word
-          </li>
+          {touchOnly ? (
+            <li>Each letter is checked as soon as it's placed, like touching a block</li>
+          ) : (
+            <>
+              <li>
+                <Kbd>Backspace</Kbd> removes the last tile
+              </li>
+              <li>
+                <Kbd>Enter</Kbd> checks the word
+              </li>
+            </>
+          )}
         </ul>
         <p role="status" className="mt-2 min-h-6 text-sm font-bold text-slate-800">
           {status}

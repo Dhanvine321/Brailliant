@@ -19,6 +19,9 @@ export function applySessionEvent(session: LiveSession, event: SessionEvent): Li
     case "status":
       next.status = event.status;
       break;
+    case "score":
+      next.scores = { letters: event.letters, words: event.words };
+      break;
   }
   return next;
 }
@@ -71,6 +74,8 @@ export function slotStates(
       if (tile) return "filled";
       return word != null && !inWord ? "unused" : "empty";
     }
+    // A wrong-letter result only judges the touches so far; later slots are still to come.
+    if (!result.correct && i >= result.placed.length) return inWord ? "empty" : "unused";
     if (inWord) {
       if (!tile) return "missing";
       return tile === word[i] ? "right" : "wrong";
@@ -80,15 +85,15 @@ export function slotStates(
 }
 
 export const MODE_LABELS: Record<SessionMode, string> = {
-  spelling: "Spelling",
-  letter_drill: "Letter drill",
-  sentence: "Sentence",
+  spelling: "Words",
+  letter_drill: "Letters",
+  sentence: "Sentences",
 };
 
 export const MODE_DESCRIPTIONS: Record<SessionMode, string> = {
   spelling: "The guide asks for a word and the child spells it with tiles.",
   letter_drill: "One letter at a time, great for letters that get mixed up.",
-  sentence: "The guide reads a short sentence, then the child spells it one word at a time.",
+  sentence: "The guide reads a short sentence, then the child spells it one word at a time. Spaces are skipped.",
 };
 
 export const MODES: SessionMode[] = ["spelling", "letter_drill", "sentence"];
