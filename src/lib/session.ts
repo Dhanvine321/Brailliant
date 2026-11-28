@@ -35,6 +35,50 @@ export function slotsToPlaced(slots: (string | null)[]): string {
     .join("");
 }
 
+type ResultEvent = Extract<SessionEvent, { type: "result" }>;
+
+/** The latest result, as long as the tray hasn't changed and no new challenge has started since. */
+export function activeResult(events: SessionEvent[]): ResultEvent | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (e.type === "result") return e;
+    if (e.type === "tiles_changed" || e.type === "challenge") return null;
+  }
+  return null;
+}
+
+/** The last thing the guide said (a challenge or feedback line). */
+export function lastGuideLine(events: SessionEvent[]): { text: string; kind: "challenge" | "correct" | "incorrect" } | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (e.type === "challenge") return { text: e.spokenText, kind: "challenge" };
+    if (e.type === "result") return { text: e.feedbackText, kind: e.correct ? "correct" : "incorrect" };
+  }
+  return null;
+}
+
+export type SlotState = "empty" | "filled" | "right" | "wrong" | "missing" | "extra" | "unused";
+
+/** How each tray slot should look, given the challenge word and (optionally) a result to show. */
+export function slotStates(
+  slots: (string | null)[],
+  word: string | null,
+  result: ResultEvent | null,
+): SlotState[] {
+  return slots.map((tile, i) => {
+    const inWord = word != null && i < word.length;
+    if (!result || !word) {
+      if (tile) return "filled";
+      return word != null && !inWord ? "unused" : "empty";
+    }
+    if (inWord) {
+      if (!tile) return "missing";
+      return tile === word[i] ? "right" : "wrong";
+    }
+    return tile ? "extra" : "unused";
+  });
+}
+
 export const MODE_LABELS: Record<SessionMode, string> = {
   spelling: "Spelling",
   letter_drill: "Letter drill",

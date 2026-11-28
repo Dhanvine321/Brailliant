@@ -8,7 +8,9 @@ export function SegmentedControl<T extends string | number>({
   onChange,
   size = "md",
   hideLegend = true,
+  disabled = false,
 }: {
+  disabled?: boolean;
   legend: string;
   value: T;
   options: { value: T; label: ReactNode }[];
@@ -18,7 +20,7 @@ export function SegmentedControl<T extends string | number>({
 }) {
   const name = useId();
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0 disabled:opacity-60" disabled={disabled}>
       <legend className={hideLegend ? "sr-only" : "mb-2 font-bold text-slate-800"}>{legend}</legend>
       <div className="inline-flex rounded-xl border border-slate-300 bg-slate-100 p-1">
         {options.map((option) => {

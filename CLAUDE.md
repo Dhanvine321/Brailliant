@@ -12,6 +12,7 @@ The frontend does **not** play any audio. All sound and voice is handled by the 
 
 ## Hard rules
 
+- **frontend-design skill:** Use it for typography, spacing and visual polish. Where it conflicts with this file, this file wins: keep the calm, clean style and every accessibility rule below.
 - **Mock data only for now.** The backend API isn't defined yet. Every data call goes through `src/api/`, so swapping mocks for real calls later touches only that folder. Components never import mock data directly.
 - **No copyrighted characters.** The child's audio experience uses a call-and-response style, but this app must not use Dora the Explorer (or any other existing character's) names, images, colours-as-branding or audio.
 - **Laptop only.** Design for 1280–1920px wide screens. No mobile layouts needed.
