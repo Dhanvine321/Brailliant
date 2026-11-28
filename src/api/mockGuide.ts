@@ -2,6 +2,7 @@
 // realistic braille feedback from the BRAILLE table so the demo sounds right.
 import type { SessionMode } from "./types";
 import { areMirrorImages, dotsFor, dotsPhrase, formatDots } from "../lib/braille";
+import { sentenceText } from "../lib/session";
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 
@@ -24,12 +25,7 @@ function whyConfusing(expected: string, placed: string): string {
   return "";
 }
 
-const STORY_FRAMES = [
-  (w: string) => `Story time! A little boat sails to an island and finds a box. Inside is a word: ${w}.`,
-  (w: string) => `In our story, a sleepy owl wakes up and whispers a word: ${w}.`,
-  (w: string) => `The friendly robot found a note in the garden. It says ${w}.`,
-  (w: string) => `A kite floats down from the sky with a word on its tail: ${w}.`,
-];
+type SentenceContext = { words: string[]; index: number };
 
 export function challengeText(opts: {
   word: string;
@@ -37,8 +33,9 @@ export function challengeText(opts: {
   hints: boolean;
   childName: string;
   isFirst: boolean;
+  sentence?: SentenceContext;
 }): string {
-  const { word, mode, hints, childName, isFirst } = opts;
+  const { word, mode, hints, childName, isFirst, sentence } = opts;
   const hello = isFirst ? `Hi ${childName}! Let's play Braille Blocks. ` : "";
 
   if (mode === "letter_drill") {
@@ -46,9 +43,20 @@ export function challengeText(opts: {
     return `${hello}Find the letter ${word}.${hint} Put it in the first slot.`;
   }
 
-  const hint = hints ? ` The first letter is ${word[0]}, ${dotsPhrase(dotsFor(word[0]))}.` : "";
-  if (mode === "story") {
-    return `${hello}${pick(STORY_FRAMES)(word)} Can you spell ${word}?${hint}`;
+  const hint = !hints
+    ? ""
+    : word.length === 1
+      ? ` It's just one tile: ${word}, ${dotsPhrase(dotsFor(word))}.`
+      : ` The first letter is ${word[0]}, ${dotsPhrase(dotsFor(word[0]))}.`;
+
+  if (mode === "sentence" && sentence) {
+    if (sentence.index === 0) {
+      return (
+        `${hello}Listen to this sentence: ${sentenceText(sentence.words)} Say it with me! ` +
+        `Now let's spell it one word at a time. The first word is ${word}.${hint}`
+      );
+    }
+    return `Word ${sentence.index + 1} of ${sentence.words.length}: ${word}.${hint}`;
   }
   return `${hello}Spell ${word}. Say it with me: ${spellOut(word)}!${hint}`;
 }
@@ -66,8 +74,17 @@ export function feedbackText(opts: {
   slots: (string | null)[];
   correct: boolean;
   finalAttempt: boolean;
+  sentence?: SentenceContext;
 }): string {
-  const { word, slots, correct, finalAttempt } = opts;
+  const { word, slots, correct, finalAttempt, sentence } = opts;
+  const lastInSentence = sentence != null && sentence.index === sentence.words.length - 1;
+
+  if (correct && sentence) {
+    const praise = pick([`Yes, ${word}!`, `${word}, that's right!`, `Perfect, ${word}!`]);
+    return lastInSentence
+      ? `${praise} You spelled the whole sentence: ${sentenceText(sentence.words)} Amazing work!`
+      : `${praise} On to the next word.`;
+  }
 
   if (correct) {
     if (word.length === 1) {
@@ -83,9 +100,13 @@ export function feedbackText(opts: {
     ]);
   }
 
-  const outro = finalAttempt
-    ? ` That was a tricky one. Let's try a different ${word.length === 1 ? "letter" : "word"}.`
-    : " Try again!";
+  const outro = !finalAttempt
+    ? " Try again!"
+    : sentence
+      ? lastInSentence
+        ? ` That was a tricky one. The whole sentence was: ${sentenceText(sentence.words)}`
+        : " That was a tricky one. Let's go on to the next word."
+      : ` That was a tricky one. Let's try a different ${word.length === 1 ? "letter" : "word"}.`;
 
   const filled = slots.filter((s): s is string => s != null);
   const lastFilled = slots.reduce((last, s, i) => (s != null ? i : last), -1);

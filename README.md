@@ -26,3 +26,4 @@ Mock-only helpers: add `?mockError` to any address to see error states, or `?moc
 1. Overview: the summary, letter grid and Aisha's E/I mix-up (mirror images).
 2. Start a session, then spell the word with the keyboard (letters place tiles, Backspace removes, Enter checks). Try a wrong tile first to hear the braille feedback.
 3. Back to the Overview: minutes, words mastered and letter attempts have updated.
+4. Switch to Mei Ling and start a **Sentence** session: the guide reads a short sentence, then she spells it one word at a time.

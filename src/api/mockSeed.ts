@@ -12,7 +12,7 @@ import { AVAILABLE_LETTERS } from "./mockConfig";
 import { daysAgoISO } from "../lib/dates";
 
 // Bump when the seed changes, so browsers holding older demo data start fresh.
-export const MOCK_DB_VERSION = 5;
+export const MOCK_DB_VERSION = 6;
 
 export type MockDb = {
   version: number;
@@ -135,10 +135,10 @@ const PROFILES: Profile[] = [
     ],
     wordLists: [
       { name: "Five-letter challenge", words: ["STONE", "SHINE", "NOISE", "THOSE", "STAIN"] },
-      { name: "Story words", words: ["THE", "HEN", "SAT", "NEST", "SEA", "BOAT"] },
+      { name: "Sentence words", words: ["THE", "HEN", "SAT", "NEST", "SEA", "BOAT"] },
     ],
     activeList: 0,
-    settings: { mode: "spelling", wordLengthMin: 3, wordLengthMax: 5, hintsEnabled: false, pace: "fast" },
+    settings: { mode: "sentence", wordLengthMin: 3, wordLengthMax: 5, hintsEnabled: false, pace: "fast" },
     focusLetters: ["S", "T"],
     summary: ({ sessions, accuracy }) =>
       `Mei Ling practised ${sessions} times this week with ${accuracy}% accuracy and is now spelling ` +
@@ -259,4 +259,35 @@ export function emptyProgress(): DailyProgress[] {
 }
 
 /** Words the mock guide falls back to when a child has no active word list. */
+/**
+ * Short sentences the mock guide reads in sentence mode, one word in the tray at a time.
+ * Most include a 4- or 5-letter word. A child's longest-word setting filters them, and sentences
+ * with a letter that has no tile are skipped, so the last two are ready for when the tile set grows.
+ */
+export const SENTENCES = [
+  // Up to 5 letters
+  "THOSE ANTS ATE OATS",
+  "THE STONE IS HOT",
+  "THE STAIN IS ON HIS SHOE",
+  "THOSE HENS SIT ON A NEST",
+  "THE ANTS SAT ON A STONE",
+  "THE SEA SHONE",
+  // Up to 4 letters
+  "THE HEN SAT ON A NEST",
+  "SHE HAS TEN HATS",
+  "THIS SHOE IS NEAT",
+  "I SAT ON THE SEAT",
+  "THEN THE HENS ATE",
+  "HE HAS A NOTE IN HIS HAT",
+  "HIS NOSE IS HOT",
+  "THIS IS A HINT",
+  // Up to 3 letters, for beginners
+  "IT IS HOT",
+  "SHE HAS A HAT",
+  "HE SAT ON IT",
+  // Need more tiles
+  "THE CAT SAT ON A MAT",
+  "THE DOG IS IN THE SUN",
+];
+
 export const FALLBACK_WORDS = ["SAT", "TEN", "HAT", "NET", "SEA", "SIT", "THE", "SHE", "HEN", "NOSE", "SHOE", "STONE", "AT", "IT", "IS", "IN", "ON", "TO"];

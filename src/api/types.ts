@@ -42,7 +42,8 @@ export type WordList = { id: string; childId: string; name: string; words: strin
 /** A word list without an id is created; with an id it is updated. */
 export type WordListInput = Omit<WordList, "id"> & { id?: string };
 
-export type SessionMode = "spelling" | "letter_drill" | "story";
+/** sentence: the guide reads a short sentence, then the child spells it one word at a time (spaces are skipped). */
+export type SessionMode = "spelling" | "letter_drill" | "sentence";
 
 export type Pace = "slow" | "normal" | "fast";
 
@@ -59,7 +60,15 @@ export type PracticeSettings = {
 export type SessionStatus = "idle" | "running" | "paused" | "ended";
 
 export type SessionEvent =
-  | { type: "challenge"; at: string; word: string; spokenText: string }
+  | {
+      type: "challenge";
+      at: string;
+      word: string;
+      spokenText: string;
+      /** Sentence mode only: every word of the sentence, and which one `word` is. */
+      sentence?: string[];
+      wordIndex?: number;
+    }
   | { type: "tiles_changed"; at: string; slots: (string | null)[] } // length traySlots
   | { type: "result"; at: string; word: string; placed: string; correct: boolean; feedbackText: string }
   | { type: "status"; at: string; status: SessionStatus };

@@ -95,7 +95,10 @@ export function SessionSettingsForm({
 
         <fieldset>
           <legend className="font-bold text-slate-800">Word length</legend>
-          <p className="text-slate-600">The tray has {traySlots} slots, so words can be up to {traySlots} letters long.</p>
+          <p className="text-slate-600">
+            The tray has {traySlots} slots, so words can be up to {traySlots} letters long. In sentence mode, the longest
+            setting limits the longest word in each sentence.
+          </p>
           <div className="mt-3 flex flex-wrap items-end gap-4">
             <div>
               <label htmlFor={minId} className="block text-sm font-bold text-slate-700">

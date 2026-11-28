@@ -82,13 +82,28 @@ export function slotStates(
 export const MODE_LABELS: Record<SessionMode, string> = {
   spelling: "Spelling",
   letter_drill: "Letter drill",
-  story: "Story",
+  sentence: "Sentence",
 };
 
 export const MODE_DESCRIPTIONS: Record<SessionMode, string> = {
   spelling: "The guide asks for a word and the child spells it with tiles.",
   letter_drill: "One letter at a time, great for letters that get mixed up.",
-  story: "Words are woven into a short spoken story.",
+  sentence: "The guide reads a short sentence, then the child spells it one word at a time.",
 };
 
-export const MODES: SessionMode[] = ["spelling", "letter_drill", "story"];
+export const MODES: SessionMode[] = ["spelling", "letter_drill", "sentence"];
+
+/** "The hen sat on a nest." from ["THE", "HEN", "SAT", "ON", "A", "NEST"]. */
+export function sentenceText(words: string[]): string {
+  const text = words.map((w, i) => (w === "I" ? w : i === 0 ? w[0] + w.slice(1).toLowerCase() : w.toLowerCase())).join(" ");
+  return `${text}.`;
+}
+
+/** The sentence in play and which word the child is on, from the latest challenge. */
+export function currentSentence(events: SessionEvent[]): { words: string[]; index: number } | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (e.type === "challenge") return e.sentence ? { words: e.sentence, index: e.wordIndex ?? 0 } : null;
+  }
+  return null;
+}

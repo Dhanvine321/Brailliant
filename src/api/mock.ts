@@ -15,7 +15,15 @@ import type {
   WordListInput,
 } from "./types";
 import { AVAILABLE_LETTERS, TRAY_SLOTS } from "./mockConfig";
-import { createSeedDb, defaultSettings, emptyProgress, FALLBACK_WORDS, MOCK_DB_VERSION, type MockDb } from "./mockSeed";
+import {
+  createSeedDb,
+  defaultSettings,
+  emptyProgress,
+  FALLBACK_WORDS,
+  MOCK_DB_VERSION,
+  SENTENCES,
+  type MockDb,
+} from "./mockSeed";
 import { challengeText, feedbackText, nextWordText } from "./mockGuide";
 import { applySessionEvent, slotsToPlaced } from "../lib/session";
 import { checkWord } from "../lib/words";
@@ -109,6 +117,8 @@ type Engine = {
   attemptsOnWord: number;
   lastCheckedKey: string | null;
   challengeCount: number;
+  /** Sentence mode: the sentence in play and the word the child is on. */
+  sentence: { words: string[]; index: number } | null;
   settings: PracticeSettings;
   childName: string;
   startedMs: number;
@@ -165,6 +175,18 @@ function buildQueue(engine: Engine): string[] {
     return shuffle(repeated);
   }
 
+  if (engine.session.mode === "sentence") {
+    // Every word must be spellable, and the longest word must fit the child's longest-word setting.
+    const valid = SENTENCES.filter((s) => s.split(" ").every(spellable));
+    const fits = valid.filter((s) => Math.max(...s.split(" ").map((w) => w.length)) <= settings.wordLengthMax);
+    const pool = fits.length > 0 ? fits : valid;
+    if (pool.length === 0) return FALLBACK_WORDS.filter(spellable);
+    // Sentences that use words from the active list come first.
+    const listWords = new Set(list?.words ?? []);
+    const overlap = (s: string) => s.split(" ").filter((w) => listWords.has(w)).length;
+    return shuffle(pool).sort((a, b) => overlap(b) - overlap(a));
+  }
+
   const inRange = (w: string) => w.length >= settings.wordLengthMin && w.length <= settings.wordLengthMax;
   let words = (list?.words ?? []).filter((w) => spellable(w) && inRange(w));
   if (words.length === 0) words = FALLBACK_WORDS.filter((w) => spellable(w) && inRange(w));
@@ -173,13 +195,35 @@ function buildQueue(engine: Engine): string[] {
   return shuffle(words);
 }
 
-function nextChallenge(engine: Engine) {
+/** Next item from the queue, avoiding an immediate repeat of `previous`. */
+function takeFromQueue(engine: Engine, previous: string | null): string {
   if (engine.queue.length === 0) engine.queue = buildQueue(engine);
-  const previous = engine.session.currentWord;
   if (engine.queue.length > 1 && engine.queue[0] === previous) engine.queue.push(engine.queue.shift() as string);
-  const word = engine.queue.shift() as string;
+  return engine.queue.shift() as string;
+}
 
-  const intro = engine.challengeCount > 0 ? `${nextWordText()} ` : "";
+function nextChallenge(engine: Engine) {
+  const sentenceMode = engine.session.mode === "sentence";
+  let word: string;
+  let intro = "";
+
+  if (sentenceMode) {
+    const current = engine.sentence;
+    if (current && current.index < current.words.length - 1) {
+      // Same sentence, next word.
+      engine.sentence = { words: current.words, index: current.index + 1 };
+    } else {
+      // New sentence: the guide reads it whole first (see challengeText).
+      const sentence = takeFromQueue(engine, current ? current.words.join(" ") : null);
+      engine.sentence = { words: sentence.split(" "), index: 0 };
+      if (engine.challengeCount > 0) intro = "Here's a new sentence. ";
+    }
+    word = engine.sentence.words[engine.sentence.index];
+  } else {
+    word = takeFromQueue(engine, engine.session.currentWord);
+    if (engine.challengeCount > 0) intro = `${nextWordText()} `;
+  }
+
   const spokenText =
     intro +
     challengeText({
@@ -188,13 +232,20 @@ function nextChallenge(engine: Engine) {
       hints: engine.settings.hintsEnabled,
       childName: engine.childName,
       isFirst: engine.challengeCount === 0,
+      sentence: engine.sentence ?? undefined,
     });
 
   engine.challengeCount++;
   engine.attemptsOnWord = 0;
   engine.lastCheckedKey = null;
   engine.phase = "awaiting";
-  emit(engine, { type: "challenge", at: now(), word, spokenText });
+  emit(engine, {
+    type: "challenge",
+    at: now(),
+    word,
+    spokenText,
+    ...(engine.sentence ? { sentence: [...engine.sentence.words], wordIndex: engine.sentence.index } : {}),
+  });
 }
 
 function recordResult(engine: Engine, word: string, slots: (string | null)[], correct: boolean, firstTry: boolean) {
@@ -258,14 +309,16 @@ function checkTray(engine: Engine) {
     word,
     placed,
     correct,
-    feedbackText: feedbackText({ word, slots, correct, finalAttempt }),
+    feedbackText: feedbackText({ word, slots, correct, finalAttempt, sentence: engine.sentence ?? undefined }),
   });
   recordResult(engine, word, slots, correct, engine.attemptsOnWord === 1);
 
   if (correct || finalAttempt) {
     engine.phase = "between";
     const pace = PACE[engine.settings.pace];
-    later(engine, pace.between, () => {
+    // Inside a sentence, keep the rhythm going: a shorter pause before the next word.
+    const midSentence = engine.sentence != null && engine.sentence.index < engine.sentence.words.length - 1;
+    later(engine, midSentence ? Math.round(pace.between * 0.6) : pace.between, () => {
       // In real life the child lifts the tiles out; the mock clears the tray for them.
       emit(engine, { type: "tiles_changed", at: now(), slots: emptyTray() });
       later(engine, 500, () => nextChallenge(engine));
@@ -433,6 +486,7 @@ export const mockApi: Api = {
         attemptsOnWord: 0,
         lastCheckedKey: null,
         challengeCount: 0,
+        sentence: null,
         settings: { ...settings },
         childName: child.name,
         startedMs: Date.now(),

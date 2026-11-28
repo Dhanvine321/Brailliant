@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BarChart3, Play, Square, Volume2 } from "lucide-react";
+import { BarChart3, Check, Play, Square, Volume2 } from "lucide-react";
 import { useChild } from "./ChildLayout";
 import { api } from "../api/client";
 import type { SessionMode } from "../api/types";
@@ -7,7 +7,7 @@ import { useAsync } from "../hooks/useAsync";
 import { useLiveSession } from "../hooks/useLiveSession";
 import { useStoredState } from "../hooks/useStoredState";
 import { useTrayConfig } from "../context/TrayConfigContext";
-import { activeResult, lastGuideLine, MODE_LABELS, MODES } from "../lib/session";
+import { activeResult, currentSentence, lastGuideLine, MODE_LABELS, MODES } from "../lib/session";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Button, ButtonLink } from "../components/ui/Button";
 import { ErrorState, LoadingState } from "../components/ui/States";
@@ -21,7 +21,7 @@ import { Confetti } from "../components/session/Confetti";
 const CHALLENGE_LABEL: Record<SessionMode, string> = {
   spelling: "Spell this word",
   letter_drill: "Find this letter",
-  story: "Story word",
+  sentence: "Spell this word",
 };
 
 function useElapsed(startedAt: string | undefined, running: boolean) {
@@ -59,6 +59,7 @@ export function SessionPage() {
   const guide = session ? lastGuideLine(session.events) : null;
   const elapsed = useElapsed(session?.startedAt, running);
   const word = session?.currentWord ?? null;
+  const sentence = session ? currentSentence(session.events) : null;
 
   // A small celebration, only for correct answers that arrive live.
   useEffect(() => {
@@ -189,7 +190,9 @@ export function SessionPage() {
                   : ended
                     ? "Session ended"
                     : word
-                      ? CHALLENGE_LABEL[session.mode]
+                      ? sentence
+                        ? `Word ${sentence.index + 1} of ${sentence.words.length}`
+                        : CHALLENGE_LABEL[session.mode]
                       : "Getting ready…"}
               </h2>
               {!session && (
@@ -206,6 +209,30 @@ export function SessionPage() {
                     See progress on the overview
                   </ButtonLink>
                 </div>
+              )}
+              {running && word && sentence && (
+                <ol aria-label="Sentence" className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+                  {sentence.words.map((w, i) => {
+                    const done = i < sentence.index || (i === sentence.index && result?.correct === true);
+                    const current = i === sentence.index && !done;
+                    return (
+                      <li
+                        key={`${w}-${i}`}
+                        className={`flex items-center gap-1.5 rounded-xl px-3 py-1 text-3xl font-bold tracking-wide ${
+                          done
+                            ? "text-green-800"
+                            : current
+                              ? "bg-accent-100 text-accent-900 underline decoration-4 underline-offset-8"
+                              : "text-slate-500"
+                        }`}
+                      >
+                        {done && <Check className="size-6" aria-hidden />}
+                        {w}
+                        <span className="sr-only">{done ? ", spelled" : current ? ", spelling now" : ""}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
               {running && word && (
                 <p className="mt-3 flex items-end gap-5">
