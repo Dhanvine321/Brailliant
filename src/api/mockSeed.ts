@@ -11,7 +11,8 @@ import type {
 import { AVAILABLE_LETTERS } from "./mockConfig";
 import { daysAgoISO } from "../lib/dates";
 
-export const MOCK_DB_VERSION = 3;
+// Bump when the seed changes, so browsers holding older demo data start fresh.
+export const MOCK_DB_VERSION = 5;
 
 export type MockDb = {
   version: number;
@@ -68,26 +69,26 @@ const PROFILES: Profile[] = [
     skipDays: [3, 5, 6, 11, 12, 17],
     minutes: [9, 16],
     wordsPerDay: [0, 2],
-    letters: { C: 0.96, A: 0.97, T: 0.93, O: 0.86, G: 0.79, S: 0.81, E: 0.75, I: 0.71, D: 0.52, F: 0.47 },
+    letters: { A: 0.97, T: 0.94, S: 0.93, N: 0.86, O: 0.82, H: 0.78, E: 0.54, I: 0.48 },
     attempts: [34, 62],
     confusions: [
-      { expected: "D", placed: "F", count: 9 },
-      { expected: "F", placed: "D", count: 6 },
-      { expected: "I", placed: "E", count: 3 },
-      { expected: "G", placed: "D", count: 2 },
+      { expected: "E", placed: "I", count: 9 },
+      { expected: "I", placed: "E", count: 6 },
+      { expected: "O", placed: "E", count: 3 },
+      { expected: "H", placed: "E", count: 2 },
       { expected: "S", placed: "T", count: 1 },
     ],
     wordLists: [
-      { name: "First words", words: ["CAT", "SAT", "TEA", "ACE", "COT", "DOG"] },
-      { name: "Animals", words: ["CAT", "DOG", "GOAT", "DOE", "COD"] },
+      { name: "First words", words: ["SAT", "TEN", "NET", "SIT", "TIN", "EAT", "TIE"] },
+      { name: "Nature words", words: ["SEA", "HEN", "NEST", "ANTS", "OATS", "EAST"] },
     ],
     activeList: 0,
     settings: { mode: "spelling", wordLengthMin: 3, wordLengthMax: 4, hintsEnabled: true, pace: "normal" },
-    focusLetters: ["D", "F"],
+    focusLetters: ["E", "I"],
     summary: ({ sessions }) =>
-      `Aisha practised ${sessions} times this week and is now confident with C, A and T. ` +
-      `She still mixes up D and F, which are mirror images: D is dots 1-4-5 and F is dots 1-2-4. ` +
-      `Try the "D or F?" drill for 5 minutes a day.`,
+      `Aisha practised ${sessions} times this week and is now confident with A, T and S. ` +
+      `She still mixes up E and I, which are mirror images: E is dots 1-5 and I is dots 2-4. ` +
+      `Try the "E or I?" drill for 5 minutes a day.`,
   },
   {
     child: { id: "ethan", name: "Ethan", age: 6, avatarColor: "#0f766e" },
@@ -97,24 +98,24 @@ const PROFILES: Profile[] = [
     skipDays: [5, 6, 9, 13, 14, 19],
     minutes: [5, 10],
     wordsPerDay: [0, 1],
-    letters: { A: 0.91, C: 0.8, T: 0.72, O: 0.63, S: 0.58, D: 0.55, F: 0.5, E: 0.38, I: 0.34, G: null },
+    letters: { A: 0.91, S: 0.78, T: 0.72, I: 0.62, E: 0.6, O: 0.55, N: 0.4, H: 0.36 },
     attempts: [18, 40],
     confusions: [
-      { expected: "E", placed: "I", count: 11 },
-      { expected: "I", placed: "E", count: 8 },
-      { expected: "F", placed: "D", count: 4 },
-      { expected: "E", placed: "O", count: 3 },
+      { expected: "H", placed: "E", count: 11 },
+      { expected: "N", placed: "O", count: 7 },
+      { expected: "E", placed: "H", count: 4 },
+      { expected: "I", placed: "E", count: 3 },
       { expected: "T", placed: "S", count: 2 },
     ],
-    wordLists: [{ name: "Short words", words: ["AT", "IT", "IS", "SIT", "SAT", "CAT"] }],
+    wordLists: [{ name: "Short words", words: ["AT", "IT", "IS", "IN", "ON", "HE", "SIT", "SAT", "TEN", "HAT"] }],
     activeList: 0,
     settings: { mode: "spelling", wordLengthMin: 2, wordLengthMax: 3, hintsEnabled: true, pace: "slow" },
-    focusLetters: ["E", "I"],
+    focusLetters: ["H", "N"],
     summary: ({ sessions, avgMinutes }) =>
       `Ethan practised ${sessions} times this week in short sessions of about ${avgMinutes} minutes, ` +
-      `which is just right at age 6. He knows A well and is getting there with C and T. ` +
-      `E and I are still tricky because they are mirror images: E is dots 1-5 and I is dots 2-4. ` +
-      `Keep hints on and add a few "E or I?" letter drills.`,
+      `which is just right at age 6. He knows A well and is getting there with S and T. ` +
+      `H and N are still tricky because each one is another letter plus a dot: H is E with dot 2, and N is O with dot 4. ` +
+      `Keep hints on and count the dots together.`,
   },
   {
     child: { id: "mei-ling", name: "Mei Ling", age: 9, avatarColor: "#be123c" },
@@ -124,24 +125,24 @@ const PROFILES: Profile[] = [
     skipDays: [2, 8, 15],
     minutes: [12, 22],
     wordsPerDay: [1, 3],
-    letters: { A: 0.99, C: 0.97, T: 0.74, D: 0.95, O: 0.86, G: 0.94, F: 0.93, S: 0.58, E: 0.88, I: 0.92 },
+    letters: { A: 0.99, N: 0.95, H: 0.93, I: 0.92, E: 0.9, O: 0.88, T: 0.74, S: 0.58 },
     attempts: [55, 90],
     confusions: [
       { expected: "S", placed: "T", count: 7 },
       { expected: "E", placed: "O", count: 4 },
       { expected: "T", placed: "S", count: 3 },
-      { expected: "G", placed: "D", count: 1 },
+      { expected: "N", placed: "O", count: 1 },
     ],
     wordLists: [
-      { name: "Five-letter challenge", words: ["GOATS", "CODES", "FEAST", "DATES", "FACES"] },
-      { name: "Story words", words: ["DOG", "CAT", "GATE", "SOFA", "SEA", "BOAT"] },
+      { name: "Five-letter challenge", words: ["STONE", "SHINE", "NOISE", "THOSE", "STAIN"] },
+      { name: "Story words", words: ["THE", "HEN", "SAT", "NEST", "SEA", "BOAT"] },
     ],
     activeList: 0,
     settings: { mode: "spelling", wordLengthMin: 3, wordLengthMax: 5, hintsEnabled: false, pace: "fast" },
     focusLetters: ["S", "T"],
     summary: ({ sessions, accuracy }) =>
       `Mei Ling practised ${sessions} times this week with ${accuracy}% accuracy and is now spelling ` +
-      `five-letter words like GOATS and FEAST. Her one slip is S and T: T is S with one extra dot, dot 5. ` +
+      `five-letter words like STONE and SHINE. Her one slip is S and T: T is S with one extra dot, dot 5. ` +
       `A quick "count the dots" warm-up before each session should help.`,
   },
 ];
@@ -258,4 +259,4 @@ export function emptyProgress(): DailyProgress[] {
 }
 
 /** Words the mock guide falls back to when a child has no active word list. */
-export const FALLBACK_WORDS = ["CAT", "DOG", "SAT", "FIG", "TEA", "COD", "GOAT", "SOFA", "IDEA", "GOATS", "AT", "IT", "IS", "GO", "TO"];
+export const FALLBACK_WORDS = ["SAT", "TEN", "HAT", "NET", "SEA", "SIT", "THE", "SHE", "HEN", "NOSE", "SHOE", "STONE", "AT", "IT", "IS", "IN", "ON", "TO"];

@@ -221,7 +221,7 @@ export function WordListCard({
               setNewWord(e.target.value.toUpperCase());
               setWordError(null);
             }}
-            placeholder="Add a word, e.g. DOG"
+            placeholder="Type a word"
             autoComplete="off"
             spellCheck={false}
             maxLength={12}

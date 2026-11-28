@@ -30,16 +30,23 @@ export function listLetters(letters: string[]): string {
   return `${letters.slice(0, -1).join(", ")} and ${letters[letters.length - 1]}`;
 }
 
-/** Common short words, used to suggest practice words for a letter pair. */
-const WORD_BANK = [
+/** Common short words, used to suggest practice words for a letter pair. Duplicates are dropped. */
+const WORD_BANK = [...new Set([
   "AT", "IT", "IS", "GO", "TO", "DO", "SO", "OF", "IF", "AS",
   "CAT", "DOG", "SAT", "FIG", "FOG", "FAD", "FED", "DIG", "DOT", "COD", "COT", "TEA", "SEA", "SIT",
   "SET", "SAD", "TOE", "DOE", "AGE", "ICE", "ACE", "FIT", "FAT", "GOT", "GET", "TIE", "FOE", "GOD",
   "IDEA", "GOAT", "SOFA", "GATE", "DATE", "FACE", "CODE", "DOGS", "CATS", "FIGS", "DIET", "EDIT",
   "TIDE", "SIDE", "FADE", "TOAD", "DICE", "FEAST", "GOATS", "CODES", "DATES", "FACES", "TOADS",
+  "IN", "ON", "NO", "AN", "OR", "RAT", "RAN", "TAN", "TEN", "TIN", "NET", "NOT", "TON", "ONE", "EAR",
+  "ARE", "AIR", "ART", "SIR", "SON", "NOR", "OAR", "ORE", "ANT", "RAIN", "STAR", "STIR", "REST", "ROSE",
+  "NOSE", "NOTE", "TONE", "SORT", "TIRE", "RISE", "TEAR", "NEAR", "RENT", "NEST", "SEAT", "EAST", "ANTS",
+  "IRON", "INTO", "TOES", "TIES", "STONE", "STORE", "TRAIN", "STAIN", "NOISE", "RAISE", "STARE", "SNORE",
+  "ROAST", "TENOR", "SIREN", "RINSE", "STAIR", "SAINT", "SATIN",
+  "HE", "HI", "OH", "THE", "SHE", "HIS", "HAS", "HOT", "HIT", "HOSE", "SHOE", "SHOT", "SHIN", "THIS",
+  "THEN", "THAN", "THIN", "HINT", "HATS", "HENS", "SHINE", "THOSE", "HASTE", "HOIST",
   "BAT", "BED", "HAT", "HEN", "JAM", "JET", "MAP", "SUN", "PIG", "RUN", "BOX", "LOG", "NET", "KEY",
   "WEB", "VAN", "YES", "ZIP", "QUIZ",
-];
+])];
 
 /** Single letters first, then real words that use either letter and can be spelled with the tray. */
 export function suggestWordsForPair(a: string, b: string, availableLetters: string[], traySlots: number): string[] {
