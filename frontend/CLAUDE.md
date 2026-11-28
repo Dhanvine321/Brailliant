@@ -77,7 +77,8 @@ type ParentSummary = { childId: string; generatedAt: string; text: string; focus
 
 type WordList = { id: string; childId: string; name: string; words: string[] };
 
-type SessionMode = "spelling" | "letter_drill" | "story";
+// sentence: the guide reads a short sentence aloud, then the child spells it one word at a time (spaces are skipped)
+type SessionMode = "spelling" | "letter_drill" | "sentence";
 
 type PracticeSettings = {
   childId: string;
@@ -92,7 +93,8 @@ type PracticeSettings = {
 type SessionStatus = "idle" | "running" | "paused" | "ended";
 
 type SessionEvent =
-  | { type: "challenge"; at: string; word: string; spokenText: string }
+  | { type: "challenge"; at: string; word: string; spokenText: string;
+      sentence?: string[]; wordIndex?: number }   // sentence mode only: all the words, and which one `word` is
   | { type: "tiles_changed"; at: string; slots: (string | null)[] }   // length TRAY_SLOTS
   | { type: "result"; at: string; word: string; placed: string; correct: boolean; feedbackText: string }
   | { type: "status"; at: string; status: SessionStatus };
@@ -138,6 +140,7 @@ App shell: a left sidebar with nav, and a top bar with a **child switcher** (ava
 
 2. **Live Session** (`/child/:id/session`)
    - Mode picker and a big Start/Stop button.
+   - **Sentence mode:** the guide reads the whole sentence first, then goes word by word ("Word 2 of 6: HEN"). Show the full sentence above the current word, with spelled words ticked and the current word highlighted. The child's longest word-length setting limits the longest word in each sentence.
    - The current challenge word, shown large.
    - The **tray**: `TRAY_SLOTS` slots, each showing the placed tile's letter and braille cell, or empty. On a result, slots turn green or red with a short, gentle animation. Show a small confetti burst on correct words. This is the only playful spot in the app.
    - A **transcript feed** of what the guide said (`spokenText` / `feedbackText`) with timestamps, inside an `aria-live` region.
