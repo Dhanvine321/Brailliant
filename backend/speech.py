@@ -26,10 +26,10 @@ class Style(NamedTuple):
     pitch: str = "+0Hz"
 
 
-PLAYFUL = Style("+5%", "+12Hz")    # questions and invitations: bouncy
-EXCITED = Style("+10%", "+20Hz")   # praise and cheers: bright and fast
-GENTLE = Style("-5%", "+0Hz")      # "oops" and hints: warm, a little slower
-CALM = Style("-8%", "-5Hz")        # goodbye: slow and sweet
+PLAYFUL = Style("+25%", "+12Hz")   # questions and invitations: bouncy
+EXCITED = Style("+30%", "+20Hz")   # praise and cheers: bright and fast
+GENTLE = Style("+15%", "+0Hz")     # "oops" and hints: warm, still quick
+CALM = Style("+15%", "-5Hz")       # goodbye
 
 
 def _percent(text):
@@ -42,12 +42,13 @@ def _hz(text):
 
 class Speaker:
     def __init__(self, voice=DEFAULT_VOICE, rate="+0%", pitch="+0Hz",
-                 cache_dir=".tts_cache", mute=False):
+                 cache_dir=pathlib.Path(__file__).parent / ".tts_cache", mute=False):
         # rate and pitch here are extra adjustments added on top of each phrase's style.
         self.voice, self.rate, self.pitch = voice, rate, pitch
         self.cache_dir = pathlib.Path(cache_dir)
         self.cache_dir.mkdir(exist_ok=True)
         self.mute = mute
+        self._locks = {}
         if not mute:
             import pygame  # imported here so --mute works without it
             pygame.mixer.init()
@@ -66,10 +67,13 @@ class Speaker:
     async def _ensure(self, text, style=None):
         rate, pitch = self._settings(style)
         path = self._path_for(text, rate, pitch)
-        if not path.exists():
-            tmp = path.with_suffix(".part")
-            await edge_tts.Communicate(text, self.voice, rate=rate, pitch=pitch).save(str(tmp))
-            tmp.replace(path)
+        # One download per phrase, even if pre-loading and speaking ask for it at the same time.
+        lock = self._locks.setdefault(path, asyncio.Lock())
+        async with lock:
+            if not path.exists():
+                tmp = path.with_suffix(".part")
+                await edge_tts.Communicate(text, self.voice, rate=rate, pitch=pitch).save(str(tmp))
+                tmp.replace(path)
         return path
 
     async def prepare(self, phrases):
@@ -77,20 +81,23 @@ class Speaker:
         phrases: list of (text, Style) pairs."""
         if self.mute:
             return
-        sem = asyncio.Semaphore(4)
+        sem = asyncio.Semaphore(8)
+        failed = []
 
         async def one(text, style):
             async with sem:
                 try:
                     await self._ensure(text, style)
-                except Exception as e:  # network hiccup: say() will retry later
-                    print(f"  (could not pre-load '{text}': {e})")
+                except Exception:  # network hiccup: say() will retry later
+                    failed.append(text)
 
         await asyncio.gather(*(one(t, s) for t, s in phrases))
+        if failed:
+            print(f"[!!] {len(failed)} voice lines couldn't be downloaded (no internet?). They'll be tried again when needed.")
 
     async def say(self, text, style=None):
-        print(f"  [voice] {text}")
         if self.mute:
+            print(f"  [voice] {text}")
             return
         try:
             path = await self._ensure(text, style)

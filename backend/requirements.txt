@@ -1,3 +1,5 @@
 edge-tts>=7.0
 pyserial>=3.5
 pygame>=2.1
+aiohttp>=3.9
+bleak>=0.22

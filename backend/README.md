@@ -1,91 +1,94 @@
-# Braille Blocks: tutor starter
+# Braille Blocks: tutor
 
-The tutor is a playful explorer: it stretches out letter names ("Deeeeee!"), sounds bouncy and cheerful, and celebrates each find. It waits for the child to touch a braille block, then says whether they were right. When the child is wrong, it explains the difference in dots:
+The tutor is a playful explorer: it stretches out letter names ("Deeeeee!"), sounds bouncy and cheerful, and keeps every line short. It asks for a letter, word or sentence, listens for which braille block the child touches, and answers each touch straight away. When the child is wrong, it says which dots the right letter has:
 
-> "Nice try! You touched E, which has dots 1 and 5. We need D. D also has dot 4. Try again!"
+> "So close! That's A. O is dots 1, 3 and 5."
 
-Letters the child gets wrong come up more often. When the session ends, the tutor prints which letters the child mixed up.
+A word never moves on with a mistake in it: the guide waits for the right block. Letters the child gets wrong come up more often (comfort mode). When the session ends, the tutor prints the scores and which letters the child mixed up.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `tutor.py` | Main program: game loop; keyboard, WiFi or USB input |
+| `tutor.py` | Entry point: Bluetooth, USB or keyboard input, and the optional parent app API (`--serve`) |
+| `session.py` | One practice session: picks what to ask, checks each touch, speaks, keeps scores, records results |
+| `recommender.py` | Comfort and difficult choices, and the mode suggestion for each child |
+| `bank.py` | Word and sentence lists, filtered to the letters on the blocks |
+| `guide.py` | What the guide says (challenges, feedback, the "Deeeee" letter stretching) |
+| `server.py` | HTTP API for the parent app (`frontend/`), with live session events over SSE |
+| `store.py` | Saves letter accuracy and mix-ups per child to `data/store.json` (kept on this laptop) |
 | `braille.py` | Braille dot table and the "how do these letters differ" explanation |
 | `speech.py` | edge-tts voice, cached in `.tts_cache/` so repeated phrases play instantly |
-| `firmware/braille_touch/braille_touch.ino` | ESP32-S3 sketch: reads 5 touch modules and sends `KEY D` to the laptop over WiFi (USB as fallback) |
+| `../frontend/` | The parent app (React), in the folder next to this one. See `../frontend/README.md` |
 
 ## 1. Run it now, without the board
 
 ```bash
-cd braille-blocks
+cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate     Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python tutor.py
 ```
 
-Type a letter and press Enter to "touch" that block. Type `r` to repeat the question and `q` to quit. The first run needs internet, because edge-tts uses Microsoft's online voices. After that, any phrase already heard is cached.
+Type a letter and press Enter to "touch" that block. There are no other keys, just like the hardware. Press Ctrl+C to stop. The first run needs internet, because edge-tts uses Microsoft's online voices. Every line the guide can say is downloaded in the background at startup and cached, so later runs reply instantly.
 
 Options:
 
 - `--voice en-US-AnaNeural` gives a higher, child's voice (squeakier). `--voice en-SG-LunaNeural` gives Singapore English. The default is `en-US-JennyNeural`, a clear, friendly adult voice.
 - `--rate -20%` speaks slower than the playful default.
-- `--letters ABCDE` sets which letters are on your blocks. The default is ABCDE.
+- `--letters AEHINOST` sets which letters are on your blocks. The default is AEHINOST (E T A O I N S H).
 - `--mute` prints the speech instead of playing it.
 
-## 2. Wire the blocks
+### Modes and difficulty
 
-The MVP has five blocks: **A, B, C, D, E**. Each block has its own touch sensor module. The module's OUT pin goes HIGH while it is touched.
+- `--mode letter_drill` (default): one letter at a time.
+- `--mode spelling`: whole words. The guide spells the word once, then answers each touch.
+- `--mode sentence`: the guide reads a sentence, then the child spells each word in turn. Spaces are never tiles.
+- `--difficulty comfort` (default): the guide keeps returning to the letters the child gets wrong or finds hard.
+- `--difficulty difficult`: the guide favours letters with more dots.
 
-| Module pin | Connect to |
-| --- | --- |
-| VCC | 3.3V |
-| GND | GND |
-| OUT | the block's GPIO below |
+Scores are kept separately: **letters** (every touch; right when it was the right block) and **words** (every finished word; right when it had no mistakes). The tutor also prints a suggested mode for the child when it starts, based on what it has recorded so far.
 
-| Block | A | B | C | D | E | Repeat (optional) | Buzzer (optional) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| GPIO | 4 | 5 | 6 | 7 | 15 | 16 | 17 |
-
-These pins avoid the ESP32-S3's boot, USB and flash/PSRAM pins. Change them at the top of the sketch if needed.
-
-**Why A to E:**
-- Braille is traditionally taught starting with A to J, which only use the top four dots.
-- Each of these letters differs from another by a single dot, so "feel the difference" feedback works well. A (1) vs B (1-2), C (1-4) vs D (1-4-5), E (1-5) vs D.
-- They spell real words for the next mode: BAD, BED, CAB, DAB, BEAD, ACE.
-
-## 3. Connect over WiFi
-
-1. **Use a phone hotspot.** Campus WiFi usually blocks devices from talking to each other. Connect the laptop and the board to the same hotspot.
-2. In `firmware/braille_touch/braille_touch.ino`, set `WIFI_SSID` and `WIFI_PASSWORD` to the hotspot.
-3. In the Arduino IDE, select **ESP32S3 Dev Module**. Set PSRAM to **OPI PSRAM**, Flash Size to **16MB** and **USB CDC On Boot** to Enabled. If upload fails, try Upload Mode **UART / Hardware CDC**, as the hackathon slides suggest.
-4. Upload, then open the Serial Monitor at 115200 baud. You should see `Connected, board IP: ...`, and touching a block prints `KEY A 0` and so on.
-5. On the laptop, run:
+### Parent app
 
 ```bash
-python tutor.py --wifi
+python tutor.py --serve        # starts the game and the API on http://127.0.0.1:8000/api
 ```
 
-When it prints `(board connected from ...)`, you're live.
+With `--serve` the tutor waits for the parent app to start a session (pick the child, mode and difficulty there). In another terminal, from `../frontend/`: `npm install` then `npm run dev`. The app needs **Node 20.19 or newer** (22 LTS is fine). Keep `VITE_USE_MOCKS=false` in `../frontend/.env` to use the real backend. Starting a session in the app plays on the laptop speakers, and the board (or keyboard) plays the running session.
 
-**If the board is never found:**
-- **Windows:** when the firewall asks about Python, allow it on private networks.
-- **Broadcast blocked:** some hotspots block broadcast messages. Copy the laptop IP that the tutor prints into `LAPTOP_IP` in the sketch, then upload again.
+Children, daily progress, custom word lists and the demo reset are still served by the mock. Custom word lists don't reach sessions yet; sessions use the built-in word bank.
 
-**USB fallback (keep this ready for the booth):** the board also prints every message over USB. If WiFi fails, plug in the cable, close the Serial Monitor and run `python tutor.py --port COM5`. Use `python tutor.py --list-ports` to find the port.
+## 2. The blocks
+
+There are eight blocks: **E, T, A, O, I, N, S, H**, the eight most common letters in English, so they spell many short words (HAT, TEN, SHE, NOSE, STONE) and whole sentences (THE HEN SAT ON A NEST). The ESP32-S3 sketch reads one touch pin per block.
+
+## 3. Connect the board over Bluetooth
+
+The board advertises over Bluetooth Low Energy as **BrailleBlocks** and sends its touch state as a list, one 0/1 per tile, e.g. `[0, 1, 0, 0, 0, 0, 0, 0, 0]`. The tiles are in the order **E T A O I N S H**. A 9th item, if sent, is ignored.
+
+```bash
+python tutor.py --bluetooth --serve
+```
+
+Turn on Bluetooth on the laptop; no pairing is needed. The tutor prints each step: looking for the board, `[OK] Step 2: connected`, then `(board: touched E)` for every touch. If the board drops, the tutor reconnects by itself.
+
+- **Close any other program connected to the board first** (such as a test script). The board only accepts one connection at a time, and stops advertising while it's connected.
+- **Flicker is filtered out.** Touch sensors flicker on and off while a finger rests on them; a tile only counts again after it has been let go for 0.4 seconds.
+- **If the tile order changes,** pass it with `--board-order`, e.g. `--board-order AEHINOST`.
+
+**USB fallback:** if Bluetooth fails, plug in the cable. If the sketch prints the same lists over USB, close the Serial Monitor and run `python tutor.py --serve --port COM5`. Use `python tutor.py --list-ports` to find the port.
 
 ## How the pieces talk
 
 ```
-ESP32-S3 --WiFi UDP "KEY D 12" (sent twice)--> tutor.py (port 4210) --edge-tts--> speaker
-         <--------- "OK" / "NO" (port 4211) ---  buzzer beeps once for right, twice for wrong
+ESP32-S3 --Bluetooth LE "[0, 1, 0, 0, 0, 0, 0, 0, 0]"--> tutor.py --edge-tts--> speaker
+                                                            |
+                                        parent app <--HTTP + live events (SSE)
 ```
-
-The board also sends `HELLO` every 2 seconds, so the tutor knows where to reply. Each message carries a number, so the tutor can ignore the duplicate copy.
 
 ## Next steps
 
-- Servo flag or LED reward on `OK`.
-- Words mode: spell BAD or BED by touching blocks in order.
+- Buzzer or LED reward on a right answer (the Bluetooth sketch would need a laptop-to-board channel).
 - Learner model and AI-generated words and stories, from the build plan.

@@ -1,0 +1,6 @@
+data/
+.tts_cache/
+__pycache__/
+.venv/
+*.part
+.env
