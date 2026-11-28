@@ -21,7 +21,7 @@ export function Card({
   return (
     <Tag
       aria-labelledby={title ? id : undefined}
-      className={`rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)] ${className}`}
+      className={`rounded-2xl border border-slate-200 bg-white ${className}`}
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-4 px-6 pt-6">

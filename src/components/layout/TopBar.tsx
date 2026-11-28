@@ -9,7 +9,8 @@ export function TopBar() {
       <ChildSwitcher />
       <p className="flex items-center gap-2 text-sm text-slate-600">
         <Grid3x3 className="size-4" aria-hidden />
-        Tray: {traySlots} slots · {availableLetters.length} letter tiles ({availableLetters.join(" ")})
+        {traySlots}-slot tray with {availableLetters.length} letter tiles:
+        <span className="font-bold tracking-wide text-slate-800">{availableLetters.join(" ")}</span>
       </p>
     </header>
   );

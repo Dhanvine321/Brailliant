@@ -13,7 +13,7 @@ export function LoadingState({ label = "Loading…", className = "" }: { label?:
 }
 
 export function ErrorState({
-  title = "Something went wrong",
+  title = "This part didn't load",
   message,
   onRetry,
   headingLevel = 3,

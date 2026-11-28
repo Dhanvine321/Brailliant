@@ -111,7 +111,7 @@ export function SessionPage() {
       />
 
       {live.actionError && (
-        <ErrorState className="mb-6" title="Something went wrong" message={live.actionError} headingLevel={2} />
+        <ErrorState className="mb-6" title="The tray didn't respond" message={live.actionError} headingLevel={2} />
       )}
 
       {live.loadState === "loading" && <LoadingState label="Checking for a session in progress…" />}
@@ -126,7 +126,7 @@ export function SessionPage() {
             ref={stageRef}
             tabIndex={-1}
             aria-labelledby="stage-heading"
-            className="relative rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgb(15_23_42/0.04)] xl:p-8"
+            className="relative rounded-3xl border border-slate-200 bg-white p-6 xl:p-8"
           >
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <SegmentedControl

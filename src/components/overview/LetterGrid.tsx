@@ -80,7 +80,7 @@ export function LetterGrid({
                     onClick={() => setOpenLetter(letter)}
                     aria-label={a11yLabel}
                     aria-haspopup="dialog"
-                    className={`flex h-full w-full flex-col rounded-xl border px-3 pt-3.5 pb-2.5 text-left transition-transform hover:-translate-y-0.5 hover:shadow-md ${look.className}`}
+                    className={`flex h-full w-full flex-col rounded-xl border px-3 pt-3.5 pb-2.5 text-left hover:ring-2 hover:ring-slate-400 ${look.className}`}
                     style={look.style}
                   >
                     <span className="flex items-start justify-between">

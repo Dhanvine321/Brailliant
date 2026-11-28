@@ -20,10 +20,10 @@ export function PageHeader({
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 tabIndex={-1} data-page-heading className="text-3xl font-bold tracking-tight text-slate-900">
+        <h1 tabIndex={-1} data-page-heading className="text-[2.25rem] leading-tight font-bold tracking-[-0.015em] text-slate-900">
           {title}
         </h1>
-        {description && <p className="mt-2 max-w-3xl text-lg text-slate-600">{description}</p>}
+        {description && <p className="mt-2 max-w-[65ch] text-lg text-slate-600">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-3">{actions}</div>}
     </header>

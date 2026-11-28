@@ -5,7 +5,7 @@ import { computeKpis, percent } from "../../lib/stats";
 
 function Kpi({ icon, label, value, detail }: { icon: ReactNode; label: string; value: ReactNode; detail: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
+    <div className="px-6 py-5">
       <dt className="flex items-center gap-2 font-bold text-slate-700">
         <span className="text-accent-700" aria-hidden>
           {icon}
@@ -27,7 +27,7 @@ export function KpiRow({ progress }: { progress: DailyProgress[] }) {
       <h2 id="kpi-heading" className="sr-only">
         Key numbers
       </h2>
-      <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <dl className="grid grid-cols-4 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-white">
         <Kpi
           icon={<Clock className="size-5" />}
           label="Practice this week"

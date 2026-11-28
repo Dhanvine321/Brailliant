@@ -50,11 +50,12 @@ function Item({ event }: { event: SessionEvent }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-2">
-            <span className={`font-bold ${event.correct ? "text-green-800" : "text-red-800"}`}>
-              {event.correct ? "Correct" : "Not quite"}
-              <span className="font-normal text-slate-600">
-                {" "}
-                · placed {event.placed || "nothing"} for {event.word}
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className={`font-bold ${event.correct ? "text-green-800" : "text-red-800"}`}>
+                {event.correct ? "Correct." : "Not quite."}
+              </span>
+              <span className="text-slate-600">
+                Placed {event.placed || "nothing"} for {event.word}
               </span>
             </span>
             <time dateTime={event.at} className="text-sm text-slate-600 tabular-nums" aria-hidden>

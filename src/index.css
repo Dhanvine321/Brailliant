@@ -26,6 +26,13 @@
     line-height: 1.5;
   }
 
+  /* The ring colour is set up front, so transition-colors never fades it in from the text colour. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-accent-600);
+  }
+
   /* Visible focus rings everywhere, keyboard only. */
   :focus-visible {
     outline: 3px solid var(--color-accent-600);

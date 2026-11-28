@@ -63,7 +63,7 @@ export function SimulatorPanel({
   const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
+    <section aria-labelledby={headingId} className="rounded-2xl border border-slate-200 bg-white">
       <h2 id={headingId}>
         <button
           type="button"
@@ -120,10 +120,16 @@ export function SimulatorPanel({
           </Button>
         </div>
 
-        <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700">
-          <span className="font-bold">Keyboard:</span> type a letter to place it · <Kbd>Backspace</Kbd> removes the last
-          tile · <Kbd>Enter</Kbd> checks the word
-        </p>
+        <h3 className="mt-5 text-sm font-bold text-slate-800">Keyboard shortcuts</h3>
+        <ul className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-slate-700">
+          <li>Type a letter to place its tile</li>
+          <li>
+            <Kbd>Backspace</Kbd> removes the last tile
+          </li>
+          <li>
+            <Kbd>Enter</Kbd> checks the word
+          </li>
+        </ul>
         <p role="status" className="mt-2 min-h-6 text-sm font-bold text-slate-800">
           {status}
         </p>
