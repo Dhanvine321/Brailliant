@@ -61,6 +61,7 @@ class Session:
         self.word = None
         self.progress = 0               # letters of the current word spelled correctly so far
         self.word_mistakes = 0          # wrong touches on the current word
+        self.letter_mistakes = 0        # wrong touches on the current letter
         self.sentence = None            # (words, index) in sentence mode
         self.phase = "starting"         # starting | awaiting | between | ended
         self.deadline = None            # loop time when the current pause ends
@@ -131,6 +132,13 @@ class Session:
 
     def _say(self, text, style=PLAYFUL):
         self.speech.put_nowait((text, style))
+
+    def _interrupt(self):
+        """A new touch: drop lines still waiting and cut off the one playing,
+        so the guide answers the latest touch instead of lagging behind."""
+        while not self.speech.empty():
+            self.speech.get_nowait()
+        self.speaker.stop()
 
     async def _speak_in_order(self):
         while True:
@@ -207,6 +215,7 @@ class Session:
         letter = letter.upper()
         if letter not in self.letters or self.word is None or self.progress >= len(self.word):
             return
+        self._interrupt()
         i = self.progress
         slots = [None] * self.tray_slots
         slots[:i] = list(self.word[:i])
@@ -222,7 +231,8 @@ class Session:
 
         if not correct:
             self.word_mistakes += 1
-            text = guide.wrong_letter_text(self.word, i, letter)
+            self.letter_mistakes += 1
+            text = guide.wrong_letter_text(self.word, i, letter, self.settings["hintsEnabled"])
             self._emit({"type": "result", "word": self.word, "placed": "".join(s or "_" for s in slots[: i + 1]),
                         "correct": False, "feedbackText": text})
             self._emit_scores()
@@ -231,13 +241,15 @@ class Session:
 
         self.scores["letters"]["correct"] += 1
         self.progress += 1
+        fixed = self.letter_mistakes > 0
+        self.letter_mistakes = 0
         if self.progress < len(self.word):
             self._emit_scores()
-            self._say(guide.letter_yes(letter), EXCITED)
+            self._say(guide.letter_yes(letter, fixed), EXCITED)
             return
-        self._word_done()
+        self._word_done(fixed)
 
-    def _word_done(self):
+    def _word_done(self, fixed=False):
         word = self.word
         perfect = self.word_mistakes == 0
         if self.mode != "letter_drill":
@@ -245,7 +257,7 @@ class Session:
             if perfect:
                 self.scores["words"]["correct"] += 1
         sentence = self.sentence if self.mode == "sentence" else None
-        text = guide.correct_text(word, sentence)
+        text = guide.correct_text(word, sentence, fixed)
         self._emit({"type": "result", "word": word, "placed": word, "correct": True, "feedbackText": text})
         self._emit_scores()
         self._say(text, EXCITED)
@@ -289,6 +301,7 @@ class Session:
         self.word = word
         self.progress = 0
         self.word_mistakes = 0
+        self.letter_mistakes = 0
         self.phase = "awaiting"
         self.deadline = None
         event = {"type": "challenge", "word": word, "spokenText": text}

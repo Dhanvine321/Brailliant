@@ -14,6 +14,8 @@ GOODBYE = "Bye explorer!"
 
 PRAISE = ["Woohoo!", "High five!", "Yay!", "Super!"]
 OOPS = ["Oops!", "Uh oh!", "So close!"]
+# Said when the child gets it right after a wrong touch: a little different, for trying again.
+FIXED = ["There it is!", "You found it!", "Nice fix!"]
 
 LETTER_NAMES = {
     "A": "ay", "B": "bee", "C": "see", "D": "dee", "E": "ee", "F": "eff", "G": "jee",
@@ -63,24 +65,27 @@ def challenge_text(word, mode, hints, sentence=None):
     return f"Spell {letters}"
 
 
-def letter_yes(letter):
-    """A right letter inside a word (not the last one)."""
-    return f"Yes, {letter}!"
+def letter_yes(letter, fixed=False):
+    """A right letter inside a word (not the last one). fixed: right after a wrong touch."""
+    return f"{_pick(FIXED, letter)} {letter}!" if fixed else f"Yes, {letter}!"
 
 
-def correct_text(word, sentence=None):
-    """The whole word (or letter) is done."""
+def correct_text(word, sentence=None, fixed=False):
+    """The whole word (or letter) is done. fixed: the last letter came right after a wrong touch."""
+    yes = f"{_pick(FIXED, word)} {word}!" if fixed else f"Yes, {word}!"
     if sentence is not None and sentence[1] == len(sentence[0]) - 1:
-        return f"Yes, {word}! Sentence done!"
+        return f"{yes} Sentence done!"
     if sentence is not None:
-        return f"Yes, {word}!"
-    return f"Yes, {word}! {_pick(PRAISE, word)}"
+        return yes
+    return f"{yes} Keep it up!" if fixed else f"{yes} {_pick(PRAISE, word)}"
 
 
-def wrong_letter_text(word, index, placed):
-    """The child touched the wrong block. The word waits for the right one."""
+def wrong_letter_text(word, index, placed, hints=True):
+    """The child touched the wrong block. The word waits for the right one.
+    With hints on, the guide also says which dots the right letter has."""
     expected = word[index]
-    return f"{_pick(OOPS, placed + expected)} That's {placed}. {expected} is {dots_phrase(expected)}."
+    hint = f"{expected} is {dots_phrase(expected)}." if hints else f"Find {expected}!"
+    return f"{_pick(OOPS, placed + expected)} That's {placed}. {hint}"
 
 
 def preload_phrases(letters, tray_slots):
@@ -92,20 +97,24 @@ def preload_phrases(letters, tray_slots):
 
     phrases = [(GREETING, EXCITED), (GOODBYE, CALM)]
     for l in letters:
-        phrases.append((letter_yes(l), EXCITED))
-        phrases.append((correct_text(l), EXCITED))
+        for fixed in (False, True):
+            phrases.append((letter_yes(l, fixed), EXCITED))
+            phrases.append((correct_text(l, fixed=fixed), EXCITED))
         for hints in (True, False):
             phrases.append((challenge_text(l, "letter_drill", hints), PLAYFUL))
         for other in letters:
             if other != l:
-                phrases.append((wrong_letter_text(l, 0, other), GENTLE))
+                for hints in (True, False):
+                    phrases.append((wrong_letter_text(l, 0, other, hints), GENTLE))
     for w in words:
         phrases.append((challenge_text(w, "spelling", True), PLAYFUL))
-        phrases.append((correct_text(w), EXCITED))
+        for fixed in (False, True):
+            phrases.append((correct_text(w, fixed=fixed), EXCITED))
     for w in sentence_words:
         phrases.append((word_prompt(w), PLAYFUL))
-        phrases.append((f"Yes, {w}!", EXCITED))
-        phrases.append((f"Yes, {w}! Sentence done!", EXCITED))
+        for fixed in (False, True):
+            phrases.append((correct_text(w, ([w, w], 0), fixed), EXCITED))
+            phrases.append((correct_text(w, ([w], 0), fixed), EXCITED))
     for s in sentences:
         phrases.append((challenge_text(s[0], "sentence", True, (s, 0)), PLAYFUL))
     return phrases

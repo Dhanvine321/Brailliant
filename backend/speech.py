@@ -49,6 +49,7 @@ class Speaker:
         self.cache_dir.mkdir(exist_ok=True)
         self.mute = mute
         self._locks = {}
+        self._cut = 0  # goes up on every stop(), so a line that was still loading isn't played
         if not mute:
             import pygame  # imported here so --mute works without it
             pygame.mixer.init()
@@ -95,15 +96,27 @@ class Speaker:
         if failed:
             print(f"[!!] {len(failed)} voice lines couldn't be downloaded (no internet?). They'll be tried again when needed.")
 
+    def stop(self):
+        """Cut off whatever is playing now (a new touch came in)."""
+        self._cut += 1
+        if not self.mute:
+            try:
+                self._pygame.mixer.music.stop()
+            except Exception:
+                pass
+
     async def say(self, text, style=None):
         if self.mute:
             print(f"  [voice] {text}")
             return
+        cut = self._cut
         try:
             path = await self._ensure(text, style)
         except Exception as e:
             print(f"  (speech unavailable: {e})")
             return
+        if cut != self._cut:
+            return  # stopped while this line was loading
         mixer = self._pygame.mixer
         try:
             mixer.music.load(str(path))
@@ -119,7 +132,10 @@ class Speaker:
                 started = True
                 break
         if not started:
-            print(f"  (audio did not start for {path.name}; check the speaker and volume)")
+            if cut == self._cut:
+                print(f"  (audio did not start for {path.name}; check the speaker and volume)")
+            mixer.music.unload()
+            return
         while mixer.music.get_busy():
             await asyncio.sleep(0.05)
         mixer.music.unload()  # release the file (needed on Windows)

@@ -71,6 +71,8 @@ export function slotStates(
   return slots.map((tile, i) => {
     const inWord = word != null && i < word.length;
     if (!result || !word) {
+      // The guide checks each touch, so a tile that matches the word is already right.
+      if (tile && inWord && tile === word[i]) return "right";
       if (tile) return "filled";
       return word != null && !inWord ? "unused" : "empty";
     }

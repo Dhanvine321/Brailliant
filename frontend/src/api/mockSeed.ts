@@ -157,7 +157,7 @@ export function defaultSettings(childId: string): PracticeSettings {
     mode: "spelling",
     wordLengthMin: 2,
     wordLengthMax: 3,
-    hintsEnabled: true,
+    hintsEnabled: false,
     pace: "normal",
     difficulty: "comfort",
     activeWordListId: null,

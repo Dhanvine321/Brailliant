@@ -31,7 +31,7 @@ DEFAULT_SETTINGS = {
     "mode": "spelling",
     "wordLengthMin": 2,
     "wordLengthMax": 3,
-    "hintsEnabled": True,
+    "hintsEnabled": False,
     "pace": "normal",
     "activeWordListId": None,
     "difficulty": recommender.COMFORT,
@@ -122,7 +122,7 @@ def _sanitise_settings(body, tray_slots):
     lo = min(max(int(body.get("wordLengthMin", 1)), 1), tray_slots)
     hi = min(max(int(body.get("wordLengthMax", tray_slots)), 1), tray_slots)
     current["wordLengthMin"], current["wordLengthMax"] = min(lo, hi), hi
-    current["hintsEnabled"] = bool(body.get("hintsEnabled", True))
+    current["hintsEnabled"] = bool(body.get("hintsEnabled", False))
     current["activeWordListId"] = body.get("activeWordListId")
     return current
 
@@ -155,6 +155,12 @@ def build_app(manager):
         body = await request.json()
         clean = _sanitise_settings(body, manager.tray_slots)
         store.save_settings(cid, clean)
+        # A running session picks up hints and pace straight away (mode and word lengths
+        # change what is asked, so they apply from the next session).
+        running = manager.running_for(cid)
+        if running:
+            running.settings["hintsEnabled"] = clean["hintsEnabled"]
+            running.settings["pace"] = clean["pace"]
         return _json({**clean, "childId": cid})
 
     async def live_session(request):
