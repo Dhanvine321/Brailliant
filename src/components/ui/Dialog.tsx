@@ -11,7 +11,11 @@ function useNativeDialog(open: boolean) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // showModal() focuses the first focusable element; prefer one marked data-autofocus (e.g. a form's first field).
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return ref;
@@ -93,7 +97,7 @@ export function ConfirmDialog({
           {children}
         </div>
         <div className="mt-6 flex justify-end gap-3">
-          <Button onClick={onCancel} autoFocus>
+          <Button onClick={onCancel} data-autofocus>
             Cancel
           </Button>
           <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={busy}>
