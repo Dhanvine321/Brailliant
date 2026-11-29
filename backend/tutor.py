@@ -56,13 +56,14 @@ class BoardMessages:
     """Turns the board's touch-state lists into tutor messages.
 
     The board sends a list like "[0, 1, 0, 0, 0, 0, 0, 0, 0]": one 0/1 per tile, in the board's
-    order (E T A O I N S H by default; extra items are ignored). 1 means that tile is touched.
+    order (A E H I N O S T by default; extra items are ignored). 1 means that tile is touched.
     It can send as often as it likes: a touch fires once, when an item goes from 0 to 1.
     """
 
     # Touch sensors flicker (1, 0, 1, 0 ...) while a finger rests on them. A tile only counts
     # again after it has been let go for this long.
     RELEASE_SECONDS = 0.4
+    show = False  # --show-board: print each list the board sends (when it changes)
 
     def __init__(self, dispatch, order):
         self.dispatch = dispatch
@@ -71,9 +72,11 @@ class BoardMessages:
         self.receiving = False
         self.released_at = {}  # letter -> when it last went from 1 to 0
         self.down = set()      # letters counted as held right now
+        self.last_shown = None
 
     def reset(self):
         self.state = None
+        self.last_shown = None
         self.receiving = False
         self.down.clear()
         self.released_at.clear()
@@ -103,6 +106,9 @@ class BoardMessages:
 
     def handle(self, line):
         line = line.strip()
+        if self.show and line and line != self.last_shown:
+            self.last_shown = line
+            print(f"  (board sent {line})")
         if not (line.startswith("[") and line.endswith("]")):
             return  # boot messages and other chatter from the board
         try:
@@ -213,6 +219,7 @@ async def main(args):
         loop.call_soon_threadsafe(manager.handle_input, msg)
 
     order = [c for c in args.board_order.upper() if c in DOTS]
+    BoardMessages.show = args.show_board
     if args.bluetooth:
         link = BluetoothInput(dispatch, order, args.ble_name)
     elif args.port:
@@ -272,8 +279,8 @@ if __name__ == "__main__":
     ap.add_argument("--bluetooth", "--ble", action="store_true",
                     help="connect to the ESP32-S3 over Bluetooth (the board advertises as BrailleBlocks)")
     ap.add_argument("--ble-name", default="BrailleBlocks", help="the board's Bluetooth name")
-    ap.add_argument("--board-order", default="ETAOINSH",
-                    help="letter of each item in the board's touch list, in order (default ETAOINSH)")
+    ap.add_argument("--board-order", default="AEHINOST",
+                    help="letter of each item in the board's touch list, in order (default AEHINOST)")
     ap.add_argument("--port", help="USB fallback: ESP32-S3 serial port, e.g. COM5 or /dev/cu.usbmodem1101")
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--letters", default="AEHINOST",
@@ -294,6 +301,8 @@ if __name__ == "__main__":
                          "or a fish.audio voice id); kokoro default af_heart")
     ap.add_argument("--rate", default="+0%", help="extra speed on top of the playful style, e.g. -10%% is slower")
     ap.add_argument("--mute", action="store_true", help="print instead of speaking (for testing)")
+    ap.add_argument("--show-board", action="store_true",
+                    help="print each touch list the board sends (only when it changes)")
     ap.add_argument("--list-ports", action="store_true")
     args = ap.parse_args()
     if args.list_ports:

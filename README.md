@@ -1,4 +1,4 @@
-# Bralliant
+# Brailliant
 
 An AI braille tutor for blind children, built for SUTD What The Hack 2026. Eight touch-sensitive braille blocks connect to a laptop; a playful voice guide asks for letters, words and sentences, answers every touch, and a parent app shows progress.
 
@@ -46,7 +46,7 @@ Options:
 
 - `--voice en-US-AnaNeural` gives a higher, child's voice (squeakier). `--voice en-SG-LunaNeural` gives Singapore English. The default is `en-US-JennyNeural`, a clear, friendly adult voice.
 - `--rate -20%` speaks slower than the playful default.
-- `--tts fish` uses a free, much more expressive Fish Audio voice through OpenRouter. `--tts kokoro` runs Kokoro-82M on this laptop. See below.
+- `--tts fish` uses a free, much more expressive Fish Audio voice through OpenRouter. (DEMO)`--tts kokoro` runs Kokoro-82M on this laptop. See below.
 - `--letters AEHINOST` sets which letters are on your blocks. The default is AEHINOST (E T A O I N S H).
 - `--mute` prints the speech instead of playing it.
 
@@ -118,7 +118,7 @@ There are eight blocks: **E, T, A, O, I, N, S, H**, the eight most common letter
 
 ## 4. Connect the board over Bluetooth
 
-The board advertises over Bluetooth Low Energy as **BrailleBlocks** and sends its touch state as a list, one 0/1 per tile, e.g. `[0, 1, 0, 0, 0, 0, 0, 0, 0]`. The tiles are in the order **E T A O I N S H**. A 9th item, if sent, is ignored.
+The board advertises over Bluetooth Low Energy as **BrailleBlocks** and sends its touch state as a list, one 0/1 per tile, e.g. `[0, 1, 0, 0, 0, 0, 0, 0, 0]`. The tiles are in the order **A E H I N O S T** (items 1 to 8). A 9th item, if sent, is ignored.
 
 ```bash
 python tutor.py --bluetooth --serve
@@ -128,7 +128,7 @@ Turn on Bluetooth on the laptop; no pairing is needed. The tutor prints each ste
 
 - **Close any other program connected to the board first** (such as a test script). The board only accepts one connection at a time, and stops advertising while it's connected.
 - **Flicker is filtered out.** Touch sensors flicker on and off while a finger rests on them; a tile only counts again after it has been let go for 0.4 seconds.
-- **If the tile order changes,** pass it with `--board-order`, e.g. `--board-order AEHINOST`.
+- **If the tile order changes,** pass it with `--board-order`, e.g. `--board-order ETAOINSH`.
 
 **USB fallback:** if Bluetooth fails, plug in the cable. If the sketch prints the same lists over USB, close the Serial Monitor and run `python tutor.py --serve --port COM5`. Use `python tutor.py --list-ports` to find the port.
 
