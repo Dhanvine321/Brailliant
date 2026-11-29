@@ -89,32 +89,47 @@ def wrong_letter_text(word, index, placed, hints=True):
 
 
 def preload_phrases(letters, tray_slots):
-    """Every line the guide can say with these tiles, so nothing waits on the network."""
+    """Every line the guide can say with these tiles, so nothing waits on the network.
+    Ordered by what is heard first: each mode's prompts, then praise, then the many
+    wrong-letter combinations. With local Kokoro the lines are made in this order."""
     words = [w for w in bank.WORDS if bank.spellable(w, letters) and len(w) <= tray_slots]
     sentences = [s.split() for s in bank.SENTENCES
                  if all(bank.spellable(w, letters) and len(w) <= tray_slots for w in s.split())]
     sentence_words = sorted({w for s in sentences for w in s})
 
-    phrases = [(GREETING, EXCITED), (GOODBYE, CALM)]
+    prompts = [(GREETING, EXCITED), (GOODBYE, CALM)]
+    praise, oops = [], []
+    for l in letters:
+        for hints in (False, True):  # hints are off by default, so those lines come first
+            prompts.append((challenge_text(l, "letter_drill", hints), PLAYFUL))
+    for s in sentences:
+        prompts.append((challenge_text(s[0], "sentence", True, (s, 0)), PLAYFUL))
+    for w in words:
+        prompts.append((challenge_text(w, "spelling", True), PLAYFUL))
+    for w in sentence_words:
+        prompts.append((word_prompt(w), PLAYFUL))
+
     for l in letters:
         for fixed in (False, True):
-            phrases.append((letter_yes(l, fixed), EXCITED))
-            phrases.append((correct_text(l, fixed=fixed), EXCITED))
-        for hints in (True, False):
-            phrases.append((challenge_text(l, "letter_drill", hints), PLAYFUL))
-        for other in letters:
-            if other != l:
-                for hints in (True, False):
-                    phrases.append((wrong_letter_text(l, 0, other, hints), GENTLE))
+            praise.append((letter_yes(l, fixed), EXCITED))
+            praise.append((correct_text(l, fixed=fixed), EXCITED))
     for w in words:
-        phrases.append((challenge_text(w, "spelling", True), PLAYFUL))
         for fixed in (False, True):
-            phrases.append((correct_text(w, fixed=fixed), EXCITED))
+            praise.append((correct_text(w, fixed=fixed), EXCITED))
     for w in sentence_words:
-        phrases.append((word_prompt(w), PLAYFUL))
         for fixed in (False, True):
-            phrases.append((correct_text(w, ([w, w], 0), fixed), EXCITED))
-            phrases.append((correct_text(w, ([w], 0), fixed), EXCITED))
-    for s in sentences:
-        phrases.append((challenge_text(s[0], "sentence", True, (s, 0)), PLAYFUL))
+            praise.append((correct_text(w, ([w, w], 0), fixed), EXCITED))
+            praise.append((correct_text(w, ([w], 0), fixed), EXCITED))
+
+    for hints in (False, True):
+        for l in letters:
+            for other in letters:
+                if other != l:
+                    oops.append((wrong_letter_text(l, 0, other, hints), GENTLE))
+
+    seen, phrases = set(), []
+    for item in prompts + praise + oops:
+        if item not in seen:
+            seen.add(item)
+            phrases.append(item)
     return phrases

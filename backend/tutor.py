@@ -21,7 +21,7 @@ from braille import DOTS
 from guide import GOODBYE, GREETING, preload_phrases
 from server import Manager, start_http
 from session import MODES
-from speech import CALM, DEFAULT_VOICE, EXCITED, Speaker
+from speech import CALM, ENGINES, EXCITED, KOKORO_URL, Speaker
 from store import Store
 
 TRAY_SLOTS = 5
@@ -205,7 +205,8 @@ class SerialInput:
 async def main(args):
     loop = asyncio.get_running_loop()
     letters = [c for c in args.letters.upper() if c in DOTS]
-    speaker = Speaker(voice=args.voice, rate=args.rate, mute=args.mute)
+    speaker = Speaker(voice=args.voice, rate=args.rate, mute=args.mute,
+                      engine=args.tts, kokoro_url=args.kokoro_url)
     store = Store()
 
     def dispatch(msg):
@@ -224,11 +225,14 @@ async def main(args):
         on_result=lambda correct: link.send("OK" if correct else "NO"),
     )
 
-    print("Preparing voice...")
+    print(f"Preparing voice ({args.tts}, {speaker.voice_name})...")
+    problem = await speaker.check()
+    if problem:
+        print(f"[!!] {problem}")
     # Download every line the guide can say in the background, so replies play instantly
     # (and still work if the internet drops). Only the first run takes a while; it's cached after.
     await speaker.prepare([(GREETING, EXCITED), (GOODBYE, CALM)])
-    asyncio.create_task(speaker.prepare(preload_phrases(letters, TRAY_SLOTS)))
+    asyncio.create_task(speaker.prepare(preload_phrases(letters, TRAY_SLOTS), background=True))
     runner = await start_http(manager, args.http_port) if args.serve else None
     if runner:
         print(f"Parent app API on http://127.0.0.1:{args.http_port}/api\n")
@@ -281,7 +285,13 @@ if __name__ == "__main__":
     ap.add_argument("--child", default="aisha", help="child id, as shown in the parent app")
     ap.add_argument("--serve", action="store_true", help="also run the HTTP API for the parent app")
     ap.add_argument("--http-port", type=int, default=8000)
-    ap.add_argument("--voice", default=DEFAULT_VOICE)
+    ap.add_argument("--tts", choices=ENGINES, default="edge",
+                    help="voice engine: edge (default), fish (free expressive Fish Audio voice via "
+                         "OpenRouter, needs OPENROUTER_API_KEY) or kokoro (local Kokoro-FastAPI)")
+    ap.add_argument("--kokoro-url", default=KOKORO_URL, help="Kokoro-FastAPI base URL")
+    ap.add_argument("--voice", default=None,
+                    help="voice: edge default en-US-JennyNeural; fish default hannah (or paula, laura, gigi, "
+                         "or a fish.audio voice id); kokoro default af_heart")
     ap.add_argument("--rate", default="+0%", help="extra speed on top of the playful style, e.g. -10%% is slower")
     ap.add_argument("--mute", action="store_true", help="print instead of speaking (for testing)")
     ap.add_argument("--list-ports", action="store_true")
