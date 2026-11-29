@@ -1,4 +1,4 @@
-// Braille Blocks: ESP32-S3 firmware (WiFi)
+// Brailliant: ESP32-S3 firmware (WiFi)
 //
 // Each braille block has a touch sensor module (TTP223-style: OUT goes HIGH while touched).
 // The board broadcasts the touch state of all 8 blocks as a JSON array over UDP, e.g.

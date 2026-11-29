@@ -1,4 +1,4 @@
-/** Braille Blocks mark: the letter B (dots 1 and 2) in a rounded tile. Decorative. */
+/** Brailliant mark: the letter B (dots 1 and 2) in a rounded tile. Decorative. */
 export function Logo({ className = "size-10" }: { className?: string }) {
   const dots = [
     { cx: 12, cy: 10, on: true },

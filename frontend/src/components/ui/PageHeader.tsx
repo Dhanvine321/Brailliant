@@ -14,7 +14,7 @@ export function PageHeader({
   docTitle: string;
 }) {
   useEffect(() => {
-    document.title = `${docTitle} · Braille Blocks`;
+    document.title = `${docTitle} · Brailliant`;
   }, [docTitle]);
 
   return (

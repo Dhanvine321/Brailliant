@@ -33,7 +33,7 @@ export function SummaryCard({ child }: { child: Child }) {
           <div className="min-w-0 flex-1 basis-[30rem]">
             <p className="max-w-[65ch] text-xl leading-relaxed text-slate-900">{summary.data.text}</p>
             <p className="mt-3 text-sm text-slate-600">
-              Written by the Braille Blocks tutor {relativeTime(summary.data.generatedAt)}, from recent practice.
+              Written by the Brailliant tutor {relativeTime(summary.data.generatedAt)}, from recent practice.
             </p>
           </div>
           {summary.data.focusLetters.length > 0 && (

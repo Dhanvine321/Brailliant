@@ -13,7 +13,7 @@ export function TrayConfigProvider({ children }: { children: ReactNode }) {
   if (config.status === "loading") {
     return (
       <div className="grid min-h-screen place-items-center">
-        <LoadingState label="Loading Braille Blocks…" />
+        <LoadingState label="Loading Brailliant…" />
       </div>
     );
   }
@@ -22,7 +22,7 @@ export function TrayConfigProvider({ children }: { children: ReactNode }) {
       <main className="grid min-h-screen place-items-center p-8">
         <div className="w-full max-w-lg">
           <ErrorState
-            title="Braille Blocks couldn't start"
+            title="Brailliant couldn't start"
             message={config.error.message}
             onRetry={config.reload}
             headingLevel={1}

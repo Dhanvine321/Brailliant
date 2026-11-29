@@ -1,4 +1,4 @@
-"""Braille Blocks tutor. Asks the child to find letters, words or sentences, listens for which
+"""Brailliant tutor. Asks the child to find letters, words or sentences, listens for which
 braille blocks they touch (from the ESP32-S3 over Bluetooth, a USB cable, or the keyboard when no
 board is connected), and speaks friendly feedback.
 
@@ -275,7 +275,7 @@ def list_ports():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Braille Blocks tutor")
+    ap = argparse.ArgumentParser(description="Brailliant tutor")
     ap.add_argument("--bluetooth", "--ble", action="store_true",
                     help="connect to the ESP32-S3 over Bluetooth (the board advertises as BrailleBlocks)")
     ap.add_argument("--ble-name", default="BrailleBlocks", help="the board's Bluetooth name")

@@ -36,7 +36,7 @@ export function challengeText(opts: {
   sentence?: SentenceContext;
 }): string {
   const { word, mode, hints, childName, isFirst, sentence } = opts;
-  const hello = isFirst ? `Hi ${childName}! Let's play Braille Blocks. ` : "";
+  const hello = isFirst ? `Hi ${childName}! Let's play Brailliant. ` : "";
 
   if (mode === "letter_drill") {
     const hint = hints ? ` ${word} is ${dotsPhrase(dotsFor(word))}.` : "";

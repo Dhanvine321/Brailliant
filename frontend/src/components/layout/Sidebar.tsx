@@ -39,7 +39,7 @@ export function Sidebar() {
       <div className="flex items-center gap-3 px-5 py-5">
         <Logo />
         <div className="leading-tight">
-          <p className="text-lg font-bold text-slate-900">Braille Blocks</p>
+          <p className="text-lg font-bold text-slate-900">Brailliant</p>
           <p className="text-sm text-slate-600">Parent app</p>
         </div>
       </div>

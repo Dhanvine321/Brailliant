@@ -9,7 +9,7 @@ export function HomeRedirect() {
   if (status === "error") {
     return (
       <>
-        <PageHeader title="Braille Blocks" docTitle="Error" />
+        <PageHeader title="Brailliant" docTitle="Error" />
         <ErrorState title="We couldn't load your children" message={error?.message ?? ""} onRetry={reload} headingLevel={2} />
       </>
     );
