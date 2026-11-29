@@ -2,11 +2,12 @@
 
 An AI braille tutor for blind children, built for SUTD What The Hack 2026. Eight touch-sensitive braille blocks connect to a laptop; a playful voice guide asks for letters, words and sentences, answers every touch, and a parent app shows progress.
 
+This repo holds the software side of the project: the frontend (parent app), the backend (tutor and voice) and the code that receives touches from the board. The ESP32-S3 firmware for the blocks is not included here; it lives in a separate repo.
+
 | Folder | What's in it |
 | --- | --- |
-| `backend/` | The tutor: voice guide, practice sessions, scores, and the API for the parent app (Python) |
+| `backend/` | The tutor: receives touches from the board, voice guide, practice sessions, scores, and the API for the parent app (Python) |
 | `frontend/` | The parent and teacher web app (React) |
-| `firmware/` | The ESP32-S3 sketch for the blocks |
 
 ## The tutor
 
@@ -46,13 +47,13 @@ Options:
 
 - `--voice en-US-AnaNeural` gives a higher, child's voice (squeakier). `--voice en-SG-LunaNeural` gives Singapore English. The default is `en-US-JennyNeural`, a clear, friendly adult voice.
 - `--rate -20%` speaks slower than the playful default.
-- `--tts fish` uses a free, much more expressive Fish Audio voice through OpenRouter. (DEMO)`--tts kokoro` runs Kokoro-82M on this laptop. See below.
+- `--tts fish` uses the Fish Audio voice, which is much more expressive (used for the demo). `--tts kokoro` runs Kokoro-82M on this laptop. See below.
 - `--letters AEHINOST` sets which letters are on your blocks. The default is AEHINOST (E T A O I N S H).
 - `--mute` prints the speech instead of playing it.
 
 ### More human voices (optional)
 
-**Fish Audio, free, through OpenRouter: `--tts fish`.** The most emotional and human-sounding free voice. Each line is given a direction (excited for praise, gentle for "oops", playful for prompts), so it sounds like a real person cheering. You need a free OpenRouter account (no payment needed): create a key at https://openrouter.ai/settings/keys and put it in `backend/.env` (this file is gitignored, never commit it):
+**Fish Audio S2.1 Pro, through OpenRouter: `--tts fish`.** An expressive, LLM-based neural text-to-speech model. Each line is given an emotion direction (excited for praise, gentle for "oops", playful for prompts), so it sounds like a real person cheering. Create an OpenRouter key at https://openrouter.ai/settings/keys and put it in `backend/.env` (this file is gitignored, never commit it):
 
 ```
 OPENROUTER_API_KEY=your-key-here
@@ -65,7 +66,7 @@ python tutor.py --tts fish --voice gigi     # also: paula (articulate), laura (w
 
 `--voice` also takes any voice id from fish.audio (the 32-character id in a voice page's link).
 
-The free tier allows about 50 new lines a day (20 a minute). So Fish lines are not made in advance: each one is made the first time it's needed (a second or two), then cached in `.tts_cache/` and plays instantly forever after. Each play session adds more Fish lines to the cache. If Fish says no (limit reached, no internet, bad key), that line is said with the edge voice instead, so the child never hears silence. The edge lines are made in advance, so they're instant.
+Each line is made the first time it's needed, then cached in `.tts_cache/` and plays instantly after that. If Fish is unavailable, the line is said with the edge voice instead, so the child never hears silence.
 
 **Kokoro on this laptop: `--tts kokoro`.** Free and offline, but slow on a CPU (one line at a time, several minutes to make every line on the first run). Start Docker Desktop, then `docker start kokoro` (first time: `docker run -d --name kokoro -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest`). Voices: af_heart (default), af_bella, af_nicole, af_sky.
 
@@ -114,7 +115,7 @@ Then open http://localhost:5173. It's designed for laptop screens 1280 to 1920px
 
 ## 3. The blocks
 
-There are eight blocks: **E, T, A, O, I, N, S, H**, the eight most common letters in English, so they spell many short words (HAT, TEN, SHE, NOSE, STONE) and whole sentences (THE HEN SAT ON A NEST). The ESP32-S3 sketch reads one touch pin per block.
+There are eight blocks: **E, T, A, O, I, N, S, H**, the eight most common letters in English, so they spell many short words (HAT, TEN, SHE, NOSE, STONE) and whole sentences (THE HEN SAT ON A NEST). The ESP32-S3 board (firmware in a separate repo) reads one touch sensor per block.
 
 ## 4. Connect the board over Bluetooth
 
@@ -124,17 +125,13 @@ The board advertises over Bluetooth Low Energy as **BrailleBlocks** and sends it
 python tutor.py --bluetooth --serve
 ```
 
-Turn on Bluetooth on the laptop; no pairing is needed. The tutor prints each step: looking for the board, `[OK] Step 2: connected`, then `(board: touched E)` for every touch. If the board drops, the tutor reconnects by itself.
+Turn on Bluetooth on the laptop; no pairing is needed. The tutor prints each step: looking for the board, `[OK] Connected to the ESP32 over Bluetooth.`, then `[OK] Receiving input from the ESP32.` If the board drops, the tutor reconnects by itself. Add `--show-board` to print each list the board sends (only when it changes).
 
 - **Close any other program connected to the board first** (such as a test script). The board only accepts one connection at a time, and stops advertising while it's connected.
 - **Flicker is filtered out.** Touch sensors flicker on and off while a finger rests on them; a tile only counts again after it has been let go for 0.4 seconds.
 - **If the tile order changes,** pass it with `--board-order`, e.g. `--board-order ETAOINSH`.
 
-**USB fallback:** if Bluetooth fails, plug in the cable. If the sketch prints the same lists over USB, close the Serial Monitor and run `python tutor.py --serve --port COM5`. Use `python tutor.py --list-ports` to find the port.
-
-## Firmware
-
-`firmware/braille_touch/` is the ESP32-S3 sketch. Copy `secrets.example.h` to `secrets.h` in the same folder and fill in your WiFi details; `secrets.h` is gitignored. Arduino IDE settings: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, USB CDC On Boot **Enabled**.
+**USB fallback:** if Bluetooth fails, plug in the cable. If the board prints the same lists over USB, close the Serial Monitor and run `python tutor.py --serve --port COM5`. Use `python tutor.py --list-ports` to find the port.
 
 ## How the pieces talk
 
@@ -146,5 +143,5 @@ ESP32-S3 --Bluetooth LE "[0, 1, 0, 0, 0, 0, 0, 0, 0]"--> tutor.py --edge-tts / F
 
 ## Next steps
 
-- Buzzer or LED reward on a right answer (the Bluetooth sketch would need a laptop-to-board channel).
+- Buzzer or LED reward on a right answer (the board would need a laptop-to-board channel).
 - Learner model and AI-generated words and stories, from the build plan.
