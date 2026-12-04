@@ -2,6 +2,15 @@
 
 An AI braille tutor for blind children, built for SUTD What The Hack 2026. Eight touch-sensitive braille blocks connect to a laptop; a playful voice guide asks for letters, words and sentences, answers every touch, and a parent app shows progress.
 
+## Pictures of our project
+
+<p>
+  <img src="readme_assets/pic4.jpeg" width="48%" alt="Brailliant picture 1" />
+  <img src="readme_assets/pic2.jpeg" width="48%" alt="Brailliant picture 2" />
+  <img src="readme_assets/pic1.jpeg" width="48%" alt="Brailliant picture 3" />
+  <img src="readme_assets/pic3.jpeg" width="48%" alt="Brailliant picture 4" />
+</p>
+
 This repo holds the software side of the project: the frontend (parent app), the backend (tutor and voice) and the code that receives touches from the board. The ESP32-S3 firmware for the blocks is not included here; it lives in a separate repo.
 
 | Folder | What's in it |
