@@ -2,7 +2,7 @@
 
 An AI braille tutor for blind children, built for SUTD What The Hack 2026. Eight touch-sensitive braille blocks connect to a laptop; a playful voice guide asks for letters, words and sentences, answers every touch, and a parent app shows progress.
 
-## Pictures of our project
+## Some pictures of our project
 
 <p>
   <img src="readme_assets/pic4.jpeg" width="48%" alt="Brailliant picture 1" />
